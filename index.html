@@ -342,6 +342,8 @@
       </div>
       <div id="phase-pill" class="phase-pill">PHASE 1 / 選手選択</div>
       <div class="header-actions">
+        <span class="phase-pill" id="ai-learn-pill" title="ドライブ内傾向＋localStorage永続学習">AI学習: 0戦</span>
+        <button class="btn-header" id="btn-reset-ai" type="button">学習リセット</button>
         <button class="btn-header" id="btn-open-chart" type="button">相性表</button>
         <button class="btn-header" id="btn-open-config" type="button">設定</button>
       </div>
@@ -1562,6 +1564,225 @@
       return { summary: steps[1], steps };
     }
 
+
+    // === AI LEARNING ENGINE (1: In-drive tendencies + 2: localStorage persistent learning for OFF & DEF) ===
+    const AI_STORAGE_KEY = "fourth_and_mind_ai_learning_v1";
+
+    function createDefaultAiMemory() {
+      const offStats = {};
+      OFFENSE_PLAYS.forEach(p => {
+        offStats[p.id] = { n: 0, emaReward: 0, succ: 0 };
+      });
+      const defStats = {};
+      DEFENSE_PLAYS.forEach(p => {
+        defStats[p.id] = { n: 0, emaReward: 0, stop: 0 };
+      });
+      return {
+        games: 0,
+        ctxOff: {},
+        ctxDef: {},
+        offGlobal: offStats,
+        defGlobal: defStats,
+        userOffCounts: { inside_run: 0, outside_run: 0, draw: 0, short_pass: 0, long_pass: 0, screen: 0 },
+        userDefCounts: { zone: 0, cover2: 0, zone_blitz: 0, man: 0, man_blitz: 0 }
+      };
+    }
+
+    function loadAiMemory() {
+      const base = createDefaultAiMemory();
+      try {
+        const raw = localStorage.getItem(AI_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        return {
+          ...base,
+          ...parsed,
+          offGlobal: { ...base.offGlobal, ...(parsed.offGlobal || {}) },
+          defGlobal: { ...base.defGlobal, ...(parsed.defGlobal || {}) },
+          userOffCounts: { ...base.userOffCounts, ...(parsed.userOffCounts || {}) },
+          userDefCounts: { ...base.userDefCounts, ...(parsed.userDefCounts || {}) },
+          ctxOff: parsed.ctxOff || {},
+          ctxDef: parsed.ctxDef || {}
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    let aiMemory = loadAiMemory();
+
+    const sessionTendency = {
+      userOff: { inside_run: 0, outside_run: 0, draw: 0, short_pass: 0, long_pass: 0, screen: 0 },
+      userDef: { zone: 0, cover2: 0, zone_blitz: 0, man: 0, man_blitz: 0 },
+      cpuOffRecent: [],
+      cpuDefRecent: []
+    };
+
+    function resetSessionTendency() {
+      sessionTendency.userOff = { inside_run: 0, outside_run: 0, draw: 0, short_pass: 0, long_pass: 0, screen: 0 };
+      sessionTendency.userDef = { zone: 0, cover2: 0, zone_blitz: 0, man: 0, man_blitz: 0 };
+      sessionTendency.cpuOffRecent = [];
+      sessionTendency.cpuDefRecent = [];
+    }
+
+    function saveAiMemory() {
+      try {
+        localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiMemory));
+      } catch {}
+    }
+
+    function getContextKey(down, toGo, distToGoal) {
+      const d = clamp(down || 1, 1, 4);
+      const tBucket = toGo <= 2 ? "S" : toGo <= 6 ? "M" : toGo <= 11 ? "L" : "XL";
+      const gBucket = distToGoal <= 15 ? "RZ" : "MID";
+      return `${d}_${tBucket}_${gBucket}`;
+    }
+
+    function updateAiPill() {
+      const pill = $("ai-learn-pill");
+      if (!pill) return;
+      const totalSamples = Object.values(aiMemory.offGlobal).reduce((s, x) => s + (x.n || 0), 0)
+        + Object.values(aiMemory.defGlobal).reduce((s, x) => s + (x.n || 0), 0);
+      pill.textContent = `AI学習: ${aiMemory.games}戦 / ${totalSamples}手`;
+    }
+
+    function recordPlayFeedback(rec, prevDown, prevToGo, prevDistToGoal) {
+      const ctxKey = getContextKey(prevDown, prevToGo, prevDistToGoal);
+      const normDefId = rec.defId === "cover2" ? "zone" : rec.defId;
+
+      if (rec.isUserOff) {
+        sessionTendency.userOff[rec.offId] = (sessionTendency.userOff[rec.offId] || 0) + 1;
+        aiMemory.userOffCounts[rec.offId] = (aiMemory.userOffCounts[rec.offId] || 0) + 1;
+      } else {
+        sessionTendency.userDef[normDefId] = (sessionTendency.userDef[normDefId] || 0) + 1;
+        aiMemory.userDefCounts[normDefId] = (aiMemory.userDefCounts[normDefId] || 0) + 1;
+      }
+
+      const alpha = 0.25;
+      if (!rec.isUserOff) {
+        let reward = rec.yards / 8.0;
+        if (rec.isFirstDown) reward += 0.7;
+        if (rec.isTD) reward += 2.0;
+        if (rec.isSack) reward -= 0.9;
+        if (rec.isINT) reward -= 2.2;
+        reward = clamp(reward, -2.5, 3.0);
+
+        const g = aiMemory.offGlobal[rec.offId] || { n: 0, emaReward: 0, succ: 0 };
+        g.n += 1;
+        g.emaReward = g.n === 1 ? reward : (1 - alpha) * g.emaReward + alpha * reward;
+        if (rec.isFirstDown || rec.isTD || rec.yards >= 4) g.succ += 1;
+        aiMemory.offGlobal[rec.offId] = g;
+
+        const k = `${ctxKey}_${rec.offId}`;
+        const c = aiMemory.ctxOff[k] || { n: 0, emaReward: 0, succ: 0 };
+        c.n += 1;
+        c.emaReward = c.n === 1 ? reward : (1 - alpha) * c.emaReward + alpha * reward;
+        if (rec.isFirstDown || rec.isTD || rec.yards >= 4) c.succ += 1;
+        aiMemory.ctxOff[k] = c;
+
+        sessionTendency.cpuOffRecent.push({ id: rec.offId, reward });
+        if (sessionTendency.cpuOffRecent.length > 6) sessionTendency.cpuOffRecent.shift();
+      } else {
+        let reward = -rec.yards / 7.5;
+        if (rec.isSack) reward += 1.2;
+        if (rec.isINT) reward += 2.4;
+        if (rec.isIncomplete || rec.isThrowAway) reward += 0.5;
+        if (rec.isFirstDown) reward -= 0.7;
+        if (rec.isTD) reward -= 2.2;
+        reward = clamp(reward, -2.5, 3.0);
+
+        const g = aiMemory.defGlobal[normDefId] || { n: 0, emaReward: 0, stop: 0 };
+        g.n += 1;
+        g.emaReward = g.n === 1 ? reward : (1 - alpha) * g.emaReward + alpha * reward;
+        if (rec.isSack || rec.isINT || rec.isIncomplete || rec.yards <= 2) g.stop += 1;
+        aiMemory.defGlobal[normDefId] = g;
+
+        const k = `${ctxKey}_${normDefId}`;
+        const c = aiMemory.ctxDef[k] || { n: 0, emaReward: 0, stop: 0 };
+        c.n += 1;
+        c.emaReward = c.n === 1 ? reward : (1 - alpha) * c.emaReward + alpha * reward;
+        if (rec.isSack || rec.isINT || rec.isIncomplete || rec.yards <= 2) c.stop += 1;
+        aiMemory.ctxDef[k] = c;
+
+        sessionTendency.cpuDefRecent.push({ id: normDefId, reward });
+        if (sessionTendency.cpuDefRecent.length > 6) sessionTendency.cpuDefRecent.shift();
+      }
+
+      saveAiMemory();
+      updateAiPill();
+    }
+
+    function weightedPick(entries) {
+      const total = entries.reduce((sum, e) => sum + Math.max(0.05, e.w), 0);
+      let r = Math.random() * total;
+      for (const e of entries) {
+        r -= Math.max(0.05, e.w);
+        if (r <= 0) return e.id;
+      }
+      return entries[entries.length - 1].id;
+    }
+
+    const chooseCpuDefensePlay = () => {
+      const toGo = Math.max(1, state.firstDownYard - state.ballYard);
+      const distToGoal = Math.max(1, 100 - state.ballYard);
+      const ctxKey = getContextKey(state.down, toGo, distToGoal);
+
+      const weights = {
+        zone: 1.0,
+        zone_blitz: 0.9,
+        man: 1.0,
+        man_blitz: 0.85
+      };
+
+      if (state.down === 4 && toGo >= 7) {
+        weights.zone *= 1.45;
+        weights.man *= 1.15;
+        weights.zone_blitz *= 0.8;
+        weights.man_blitz *= 0.7;
+      } else if (state.down === 3 && toGo >= 8) {
+        weights.zone_blitz *= 1.25;
+        weights.man_blitz *= 1.15;
+      } else if (toGo <= 2 || distToGoal <= 8) {
+        weights.zone_blitz *= 1.3;
+        weights.man_blitz *= 1.25;
+      }
+
+      const uOff = sessionTendency.userOff;
+      const uOffTotal = Object.values(uOff).reduce((s, v) => s + v, 0);
+      if (uOffTotal >= 2) {
+        const passRatio = ((uOff.short_pass || 0) + (uOff.long_pass || 0) + (uOff.screen || 0)) / uOffTotal;
+        const runRatio = ((uOff.inside_run || 0) + (uOff.outside_run || 0) + (uOff.draw || 0)) / uOffTotal;
+        if (passRatio >= 0.65) {
+          weights.man *= 1.25;
+          weights.zone *= 1.15;
+          weights.zone_blitz *= 0.85;
+        } else if (runRatio >= 0.65) {
+          weights.zone_blitz *= 1.3;
+          weights.man_blitz *= 1.2;
+          weights.man *= 0.82;
+        }
+      }
+
+      DEFENSE_PLAYS.forEach(p => {
+        const g = aiMemory.defGlobal[p.id] || { n: 0, emaReward: 0 };
+        const c = aiMemory.ctxDef[`${ctxKey}_${p.id}`] || { n: 0, emaReward: 0 };
+        const gFactor = clamp(1 + g.emaReward * 0.14 * Math.min(1, g.n / 12), 0.55, 1.65);
+        const cFactor = clamp(1 + c.emaReward * 0.22 * Math.min(1, c.n / 6), 0.5, 1.85);
+        weights[p.id] *= gFactor * cFactor;
+      });
+
+      const lastDef = sessionTendency.cpuDefRecent[sessionTendency.cpuDefRecent.length - 1];
+      if (lastDef && lastDef.reward < -0.5) {
+        weights[lastDef.id] *= 0.68;
+      }
+
+      if (Math.random() < 0.10) {
+        return randomPick(DEFENSE_PLAYS).id;
+      }
+
+      return weightedPick(DEFENSE_PLAYS.map(p => ({ id: p.id, w: weights[p.id] })));
+    };
+
     function executePlay(offId, defId) {
       if (state.driveEnded || state.playLock) return;
       state.playLock = true;
@@ -1598,6 +1819,7 @@
       rec.narrative = buildPlayNarrative(rec);
       rec.diagramUrl = createTrackingDataUrl(rec, state.diagramLayers);
       if (isUserOff) state.userDriveLogs.push(rec); else state.oppDriveLogs.push(rec);
+      recordPlayFeedback(rec, prevDown, toGo, Math.max(1, 100 - prevYard));
 
       renderLatestResult(rec); renderPlayLog(); updateScoreboardAndField(); openPlayPopupWithDiagram(rec);
 
@@ -1771,7 +1993,7 @@
           btn.addEventListener("pointerup", () => btn.classList.remove("pressing"), { passive: true });
           btn.addEventListener("pointercancel", () => btn.classList.remove("pressing"), { passive: true });
           btn.addEventListener("pointerleave", () => btn.classList.remove("pressing"), { passive: true });
-          btn.addEventListener("click", () => executePlay(btn.dataset.play, randomPick(DEFENSE_PLAYS).id));
+          btn.addEventListener("click", () => executePlay(btn.dataset.play, chooseCpuDefensePlay()));
         });
       } else {
         $("playcall-title").textContent = "ディフェンスプレーを選択";
@@ -1794,15 +2016,14 @@
             screen: 0.9
           };
 
-          // ゲーム最適化判断: RBをピックしている場合、1stダウン更新を諦めてでもラン/スクリーン寄りに振る
           if (hasRB) {
-            weights.inside_run *= 1.85;
-            weights.outside_run *= 1.75;
-            weights.draw *= 1.55;
-            weights.screen *= 1.5;
+            weights.inside_run *= 1.4;
+            weights.outside_run *= 1.35;
+            weights.draw *= 1.3;
+            weights.screen *= 1.3;
           }
           if (hasQB) {
-            weights.short_pass *= 1.3;
+            weights.short_pass *= 1.25;
             weights.long_pass *= 1.35;
           }
           if (hasWR) {
@@ -1813,40 +2034,95 @@
             weights.short_pass *= 1.3;
           }
 
-          // シチュエーション補正
+          // シチュエーション補正（封印せず、現実的な確率バランスに）
           if (state.down === 4) {
-            if (toGo <= 2 || hasRB) {
-              weights.inside_run *= 1.7;
-              weights.draw *= 1.4;
+            if (toGo <= 2) {
+              weights.inside_run *= 1.75;
+              weights.outside_run *= 1.2;
+              weights.draw *= 1.25;
+              weights.short_pass *= 1.1;
+              weights.long_pass *= 0.4;
+            } else if (toGo <= 6) {
+              weights.short_pass *= 1.7;
+              weights.long_pass *= 1.25;
+              weights.screen *= 1.0;
+              weights.draw *= 0.5;
+              weights.outside_run *= 0.35;
+              weights.inside_run *= 0.25;
             } else {
-              weights.long_pass *= 1.8;
-              weights.short_pass *= 1.35;
+              // 4th & 7+（4&16含む）：ロングパス主体。ドロー・アウトサイドラン・スクリーンも低確率で残す
+              weights.long_pass *= 3.2;
+              weights.short_pass *= 1.1;
+              weights.screen *= hasRB ? 0.95 : 0.65;
+              weights.draw *= 0.45;
+              weights.outside_run *= 0.25;
+              weights.inside_run *= 0.1;
             }
+          } else if (state.down === 3 && toGo >= 10) {
+            // 3rd & 10+（3&13含む）：パス中心だが、ドロー/スクリーン/外ランも適度に残す
+            weights.long_pass *= 2.1;
+            weights.short_pass *= 1.35;
+            weights.screen *= hasRB ? 1.3 : 0.95;
+            weights.draw *= 0.7;
+            weights.outside_run *= 0.4;
+            weights.inside_run *= 0.2;
           } else if (toGo >= 12) {
-            weights.long_pass *= hasRB ? 1.05 : 1.55;
-            weights.screen *= hasRB ? 1.45 : 1.1;
+            weights.long_pass *= hasRB ? 1.4 : 1.75;
+            weights.short_pass *= 1.2;
+            weights.screen *= hasRB ? 1.3 : 1.0;
+            weights.draw *= 0.6;
+            weights.outside_run *= 0.45;
+            weights.inside_run *= 0.3;
           } else if (toGo <= 3) {
             weights.inside_run *= 1.55;
             weights.outside_run *= 1.35;
           }
 
           if (distToGoal <= 12) {
-            weights.inside_run *= hasRB ? 1.8 : 1.3;
+            weights.inside_run *= hasRB ? 1.5 : 1.25;
             weights.short_pass *= 1.25;
             weights.long_pass *= 0.45;
           } else if (state.ballYard <= 15) {
-            weights.inside_run *= 1.4;
+            weights.inside_run *= 1.3;
             weights.long_pass *= 0.55;
           }
 
-          const entries = OFFENSE_PLAYS.map(p => ({ id: p.id, w: Math.max(0.05, weights[p.id] || 0.5) }));
-          const total = entries.reduce((sum, e) => sum + e.w, 0);
-          let r = Math.random() * total;
-          for (const e of entries) {
-            r -= e.w;
-            if (r <= 0) return e.id;
+          const uDef = sessionTendency.userDef;
+          const uDefTotal = Object.values(uDef).reduce((s, v) => s + v, 0);
+          if (uDefTotal >= 2) {
+            const blitzRatio = ((uDef.zone_blitz || 0) + (uDef.man_blitz || 0)) / uDefTotal;
+            const manRatio = ((uDef.man || 0) + (uDef.man_blitz || 0)) / uDefTotal;
+            if (blitzRatio >= 0.55) {
+              weights.screen *= 1.45;
+              weights.draw *= 1.35;
+              weights.short_pass *= 1.25;
+              weights.long_pass *= 0.72;
+            }
+            if (manRatio >= 0.6) {
+              weights.inside_run *= 1.25;
+              weights.outside_run *= 1.25;
+            }
           }
-          return entries[entries.length - 1].id;
+
+          const ctxKey = getContextKey(state.down, toGo, distToGoal);
+          OFFENSE_PLAYS.forEach(p => {
+            const g = aiMemory.offGlobal[p.id] || { n: 0, emaReward: 0 };
+            const c = aiMemory.ctxOff[`${ctxKey}_${p.id}`] || { n: 0, emaReward: 0 };
+            const gFactor = clamp(1 + g.emaReward * 0.14 * Math.min(1, g.n / 12), 0.55, 1.65);
+            const cFactor = clamp(1 + c.emaReward * 0.22 * Math.min(1, c.n / 6), 0.5, 1.85);
+            weights[p.id] *= gFactor * cFactor;
+          });
+
+          const lastOff = sessionTendency.cpuOffRecent[sessionTendency.cpuOffRecent.length - 1];
+          if (lastOff && lastOff.reward < -0.5) {
+            weights[lastOff.id] *= 0.68;
+          }
+
+          if (Math.random() < 0.10) {
+            return randomPick(OFFENSE_PLAYS).id;
+          }
+
+          return weightedPick(OFFENSE_PLAYS.map(p => ({ id: p.id, w: weights[p.id] || 0.5 })));
         };
         grid.querySelectorAll(".play-btn").forEach(btn => {
           btn.addEventListener("pointerdown", () => btn.classList.add("pressing"), { passive: true });
@@ -1909,7 +2185,14 @@
         const id = card.dataset.pos;
         if (state.userPicks.includes(id)) state.userPicks = state.userPicks.filter(x => x !== id);
         else if (state.userPicks.length < 2) state.userPicks.push(id);
-        renderPhase1();
+        $("btn-reset-ai").addEventListener("click", () => {
+      localStorage.removeItem(AI_STORAGE_KEY);
+      aiMemory = createDefaultAiMemory();
+      resetSessionTendency();
+      updateAiPill();
+    });
+    updateAiPill();
+    renderPhase1();
       }));
       $("p1-status").innerHTML = `選択中: <strong>${state.userPicks.length} / 2</strong>`;
       $("btn-start-drive").disabled = state.userPicks.length !== 2;
@@ -1956,6 +2239,10 @@
       state.userTotalFP = 0; state.oppTotalFP = 0; state.userDriveLogs = []; state.oppDriveLogs = [];
       const pool = POSITIONS.map(p => p.id); state.oppPicks = [];
       while (state.oppPicks.length < 2) { const p = randomPick(pool); if (!state.oppPicks.includes(p)) state.oppPicks.push(p); }
+      resetSessionTendency();
+      aiMemory.games = (aiMemory.games || 0) + 1;
+      saveAiMemory();
+      updateAiPill();
       if (state.mode === "cpu") state.starterSide = Math.random() < 0.5 ? "user" : "opp";
       startDrive(state.starterSide);
     }
