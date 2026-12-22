@@ -1862,7 +1862,7 @@
             <div class="outcome-sub">${meta.sub} ・ ${formatYardSpot(rec.prevYard)} → ${formatYardSpot(rec.newYard)}</div>
           </div>
           <div class="outcome-stat">
-            <strong>${rec.fpDelta >= 0 ? "+" : ""}${rec.fpDelta.toFixed(2)} FP</strong>
+            <strong>${rec.isUserOff ? `${rec.fpDelta >= 0 ? "+" : ""}${rec.fpDelta.toFixed(2)} FP` : "??? FP"}</strong>
             <span>次: ${rec.nextDownText}</span>
           </div>
         </div>
