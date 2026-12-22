@@ -15,6 +15,7 @@
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
+
       --accent-blue: #38bdf8;
       --accent-blue-bg: rgba(56, 189, 248, 0.14);
       --accent-green: #22c55e;
@@ -24,57 +25,103 @@
       --accent-orange-bg: rgba(251, 146, 60, 0.15);
       --accent-red: #f43f5e;
       --accent-red-bg: rgba(244, 63, 94, 0.15);
+
       --turf-dark: #14532d;
       --turf-light: #166534;
       --radius: 12px;
       --radius-sm: 8px;
       --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", system-ui, -apple-system, sans-serif;
     }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; width: 100%; font-family: var(--font-sans); background: var(--bg-base); color: var(--text-main); overflow: hidden; }
-    .app-shell { height: 100dvh; width: 100%; overflow: hidden; display: grid; grid-template-rows: 52px minmax(0, 1fr); background: radial-gradient(circle at top right, #0e1e38 0%, #070d19 60%); }
-    .app-header { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid var(--border); gap: 8px; z-index: 20; }
+    html, body { height: 100%; width: 100%; font-family: var(--font-sans); background: var(--bg-base); color: var(--text-main); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+    .app-shell {
+      height: 100vh; height: 100dvh; width: 100%; overflow: hidden;
+      display: grid; grid-template-rows: 52px minmax(0, 1fr);
+      background: radial-gradient(circle at top right, #0e1e38 0%, #070d19 60%);
+    }
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid var(--border); gap: 8px; z-index: 20;
+    }
     .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
     .brand-title { font-size: 17px; font-weight: 900; letter-spacing: 0.06em; color: #fff; white-space: nowrap; }
     .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .phase-pill { font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--accent-blue-bg); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.35); white-space: nowrap; }
+    .phase-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      background: var(--accent-blue-bg); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.35); white-space: nowrap;
+    }
     .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .btn-header { background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-header {
+      background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-header:hover { background: #283548; border-color: var(--accent-blue); }
+
     .main-area { min-height: 0; overflow: hidden; padding: 12px 14px; }
     .phase-view { display: none; height: 100%; width: 100%; min-height: 0; overflow: hidden; }
     .phase-view.active { display: grid; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
     .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .badge-great { background: var(--accent-green-bg); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.45); }
     .badge-good { background: var(--accent-blue-bg); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.4); }
     .badge-even { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
     .badge-bad { background: var(--accent-orange-bg); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.45); }
     .badge-terrible { background: var(--accent-red-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
-    .outcome-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
-    .outcome-big { background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.5); }
-    .outcome-good { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
-    .outcome-bad { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
-    .outcome-neutral { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
     .call-chip, .def-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
     .chip-off-run { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: #22c55e; }
     .chip-off-pass { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: #38bdf8; }
     .chip-def-zone { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: #10b981; }
     .chip-def-zone-blitz { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: #f59e0b; }
     .chip-def-man { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; border-color: #6366f1; }
-    .chip-def-man-blitz { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid #f43f5e; }
-    .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); color: #fff; border: none; border-radius: var(--radius-sm); padding: 11px 18px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .mobile-tabs { display: none; grid-template-columns: 1fr 1fr; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 4px; flex-shrink: 0; }
+    .chip-def-man-blitz { background: rgba(244, 63, 94, 0.18); color: #fda4af; border-color: #f43f5e; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); color: #fff; border: none;
+      border-radius: var(--radius-sm); padding: 11px 18px; font-size: 13px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    .mobile-tabs {
+      display: none; grid-template-columns: 1fr 1fr; background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 4px; flex-shrink: 0;
+    }
     .mobile-tab-btn { background: transparent; color: var(--text-muted); border: none; border-radius: 6px; padding: 8px 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .mobile-tab-btn.active { background: var(--bg-elevated); color: #fff; }
-    .section-title { font-size: 12px; font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
-    #phase-1.active { grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; max-width: 900px; margin: 0 auto; }
+
+    .section-title { font-size: 12px; font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-shrink: 0; gap: 6px; }
+    .section-title span.hint { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* Phase 1 */
+    #phase-1.active { grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; max-width: 920px; margin: 0 auto; }
     .p1-header { text-align: center; }
-    .p1-header h2 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+    .p1-header h2 { font-size: 20px; font-weight: 900; margin-bottom: 3px; }
     .p1-header p { font-size: 12px; color: var(--text-muted); }
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px;
+    }
+    .mode-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .mode-btn.active { background: var(--accent-blue-bg); color: var(--accent-blue); border-color: var(--accent-blue); }
+    .rtdb-box { display: none; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; justify-content: center; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .rtdb-box.open { display: flex; }
+    .rtdb-input { background: var(--bg-base); border: 1px solid var(--border-light); color: #fff; border-radius: 6px; padding: 6px 10px; font-size: 13px; width: 130px; text-transform: uppercase; letter-spacing: 0.12em; }
+    .rtdb-status { font-size: 11px; color: var(--accent-yellow); font-weight: 700; }
+
     .p1-grid-wrap { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; }
     .p1-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .pos-card { background: var(--bg-panel); border: 2px solid var(--border); border-radius: var(--radius); padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .pos-card { background: var(--bg-panel); border: 2px solid var(--border); border-radius: var(--radius); padding: 13px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; user-select: none; }
     .pos-card.selected { border-color: var(--accent-blue); background: linear-gradient(145deg, rgba(56, 189, 248, 0.16) 0%, var(--bg-card) 100%); }
     .pos-card-top { display: flex; align-items: center; justify-content: space-between; }
     .pos-badge { font-size: 18px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; }
@@ -83,14 +130,19 @@
     .pos-name { font-size: 12px; color: var(--text-muted); font-weight: 600; }
     .pos-rules { font-size: 11px; line-height: 1.45; color: #e2e8f0; background: rgba(7, 13, 25, 0.55); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px; }
     .p1-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
-    #phase-2.active { grid-template-columns: 1.15fr 0.85fr; gap: 12px; height: 100%; min-height: 0; overflow: hidden; }
+    .p1-status { font-size: 13px; color: var(--text-muted); }
+    .p1-status strong { color: var(--accent-yellow); }
+
+    /* Phase 2 */
+    #phase-2.active { grid-template-columns: 1.15fr 0.85fr; grid-template-rows: minmax(0, 1fr); gap: 12px; height: 100%; min-height: 0; overflow: hidden; }
     .p2-left { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; min-height: 0; overflow: hidden; }
     .p2-right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-height: 0; overflow: hidden; }
+
     .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; }
-    .score-team.cpu { align-items: flex-end; text-align: right; display: flex; flex-direction: column; }
-    .score-team { display: flex; flex-direction: column; }
+    .score-team { display: flex; flex-direction: column; gap: 1px; }
+    .score-team.opp { align-items: flex-end; text-align: right; }
     .score-label { font-size: 10px; font-weight: 800; color: var(--text-muted); }
-    .score-value { font-size: 20px; font-weight: 900; color: #fff; }
+    .score-value { font-size: 20px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
     .score-value.masked { color: var(--accent-yellow); }
     .score-picks { font-size: 11px; color: var(--accent-blue); font-weight: 700; }
     .score-center { text-align: center; padding: 4px 12px; background: rgba(7, 13, 25, 0.75); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -99,74 +151,185 @@
     .drive-badge.def { background: var(--accent-red-bg); color: #fb7185; }
     .down-dist { font-size: 15px; font-weight: 900; color: #fff; }
     .ball-spot { font-size: 10px; color: var(--text-muted); }
+
     .field-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; }
     .field-header { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
     .field-track { position: relative; height: 42px; border-radius: 8px; overflow: hidden; border: 2px solid #cbd5e1; background: repeating-linear-gradient(90deg, var(--turf-dark) 0%, var(--turf-dark) 10%, var(--turf-light) 10%, var(--turf-light) 20%); display: flex; }
-    .endzone { width: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; writing-mode: vertical-rl; }
+    .endzone { width: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; writing-mode: vertical-rl; z-index: 2; }
     .endzone.own { background: rgba(15, 23, 42, 0.8); color: #94a3b8; border-right: 2px solid #fff; }
     .endzone.opp { background: rgba(234, 88, 12, 0.88); color: #fff; border-left: 2px solid #fff; }
     .field-playarea { position: relative; flex: 1; }
     .yard-line { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.3); }
-    .first-down-line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-yellow); z-index: 4; }
-    .ball-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 18px; z-index: 5; }
+    .first-down-line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-yellow); z-index: 4; transition: left 0.3s ease; }
+    .ball-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 18px; line-height: 1; z-index: 5; transition: left 0.3s ease; }
+
     .playcall-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-    .play-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; overflow-y: auto; }
+    .play-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1 1 0%; min-height: 0; overflow-y: auto; }
     .play-grid.def-grid { grid-template-columns: repeat(2, 1fr); }
-    .play-btn { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 10px 11px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; color: var(--text-main); }
+    .play-btn { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 10px 11px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 3px; color: var(--text-main); touch-action: manipulation; user-select: none; transition: transform 0.06s ease, background-color 0.08s ease, border-color 0.08s ease; }
+    .play-btn:hover { background: #1e2d47; border-color: var(--accent-blue); }
+    .play-btn:active, .play-btn.pressing { transform: scale(0.98); background: #263a5c; border-color: var(--accent-yellow); }
+    .play-btn.locked { pointer-events: none; opacity: 0.72; }
     .play-btn-tag { font-size: 10px; font-weight: 800; }
     .tag-run { color: #4ade80; } .tag-pass { color: #38bdf8; } .tag-def { color: #fb923c; } .tag-blitz { color: #fb7185; }
     .play-btn-name { font-size: 14px; font-weight: 900; color: #fff; }
     .play-btn-meta { font-size: 11px; color: var(--text-muted); }
-    .drive-end-box { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+
+    .drive-end-box { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; background: rgba(7, 13, 25, 0.75); border: 1px dashed var(--border-light); border-radius: var(--radius-sm); padding: 14px; }
     .drive-end-box.active { display: flex; }
-    .result-card, .log-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-    .log-scroll, .pbp-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .log-item, .pbp-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px; font-size: 11px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
-    .log-item-top, .log-item-mid, .pbp-top, .pbp-mid, .pbp-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .log-yards.pos { color: #4ade80; font-weight: 900; } .log-yards.neg { color: #fb7185; font-weight: 900; } .log-yards.zero { color: #cbd5e1; font-weight: 900; }
-    #phase-3.active { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: hidden; }
-    .p3-banner { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 14px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-    .p3-team-box.cpu { align-items: flex-end; text-align: right; display: flex; flex-direction: column; }
-    .p3-team-box { display: flex; flex-direction: column; }
+    .drive-end-title { font-size: 19px; font-weight: 900; color: var(--accent-yellow); }
+    .drive-end-desc { font-size: 12px; color: var(--text-muted); }
+
+    .result-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; flex-shrink: 0; }
+    .result-empty { padding: 14px 10px; text-align: center; font-size: 12px; color: var(--text-dim); background: rgba(7, 13, 25, 0.45); border-radius: var(--radius-sm); border: 1px dashed var(--border); }
+    .result-content { display: flex; flex-direction: column; gap: 6px; }
+    .result-matchup-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(7, 13, 25, 0.65); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 8px; flex-wrap: wrap; }
+    .result-main-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .yards-big { font-size: 26px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .yards-big.pos { color: #4ade80; } .yards-big.zero { color: #cbd5e1; } .yards-big.neg { color: #fb7185; } .yards-big.int { color: #d8b4fe; }
+    .yards-unit { font-size: 13px; font-weight: 700; margin-left: 2px; color: var(--text-muted); }
+    .result-fp-badge { font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 6px; background: rgba(250, 204, 21, 0.14); color: var(--accent-yellow); border: 1px solid rgba(250, 204, 21, 0.35); }
+    .result-summary { font-size: 11px; color: #e2e8f0; line-height: 1.35; background: var(--bg-card); border-radius: 6px; padding: 5px 8px; border-left: 3px solid var(--accent-blue); }
+
+    .log-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .log-scroll { flex: 1 1 0%; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 3px; }
+    .log-empty { padding: 14px 10px; text-align: center; font-size: 12px; color: var(--text-dim); background: rgba(7, 13, 25, 0.45); border-radius: var(--radius-sm); border: 1px dashed var(--border); }
+    .log-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px; font-size: 11px; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; flex-shrink: 0; cursor: pointer; }
+    .log-item:hover { border-color: var(--accent-blue); background: #1b2840; }
+    .log-thumb { width: 74px; height: 44px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border-light); background: #14532d; display: block; }
+    .log-thumb-empty { width: 74px; height: 44px; border-radius: 5px; border: 1px solid var(--border-light); background: #14532d; color: #cbd5e1; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .log-item-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .log-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .log-yards { font-weight: 900; font-size: 12px; white-space: nowrap; }
+    .log-yards.pos { color: #4ade80; } .log-yards.zero { color: #cbd5e1; } .log-yards.neg { color: #fb7185; } .log-yards.int { color: #d8b4fe; }
+    .log-tap-hint { font-size: 9px; color: var(--accent-blue); font-weight: 700; margin-left: auto; }
+
+    /* Phase 3 */
+    #phase-3.active { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; overflow: hidden; }
+    .p3-banner { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 14px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; flex-shrink: 0; }
+    .p3-team-box { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .p3-team-box.opp { align-items: flex-end; text-align: right; }
+    .p3-team-fp { font-size: 22px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+    .p3-team-picks { font-size: 11px; color: var(--accent-blue); font-weight: 700; }
     .p3-winner-center { text-align: center; }
     .p3-result-label { font-size: 21px; font-weight: 900; }
     .p3-result-label.win { color: #4ade80; } .p3-result-label.lose { color: #fb7185; } .p3-result-label.draw { color: var(--accent-yellow); }
-    .p3-allpos-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; }
-    .p3-allpos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .allpos-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 11px; }
-    .allpos-tile.is-picked { border-color: var(--accent-blue); }
-    .p3-pbp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
-    .pbp-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
-    .p3-footer { display: flex; justify-content: center; gap: 10px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82); display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
+    .p3-result-diff { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+
+    .p3-allpos-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; flex-shrink: 0; }
+    .p3-allpos-title { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .p3-allpos-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .allpos-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; opacity: 0.85; min-width: 0; }
+    .allpos-tile.is-picked { opacity: 1; border-color: var(--accent-blue); background: linear-gradient(145deg, rgba(56, 189, 248, 0.14) 0%, var(--bg-card) 100%); }
+    .allpos-tile-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; color: #fff; gap: 4px; }
+    .allpos-picked-tag { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--accent-blue-bg); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .allpos-fp-line { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; gap: 4px; }
+    .allpos-fp-line strong { color: #e2e8f0; font-weight: 800; }
+
+    .p3-pbp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1 1 0%; min-height: 0; overflow: hidden; }
+    .pbp-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .pbp-scroll { flex: 1 1 0%; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
+    .pbp-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; cursor: pointer; }
+    .pbp-item:hover { border-color: var(--accent-blue); background: #1b2840; }
+    .p3-footer { display: flex; justify-content: center; gap: 10px; flex-shrink: 0; }
+
+    /* Modals & Outcome Hero */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius); width: 100%; max-width: 720px; max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden; }
-    .modal-header, .modal-footer { padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .modal-footer { border-top: 1px solid var(--border); border-bottom: none; justify-content: flex-end; gap: 8px; }
-    .modal-body { padding: 12px 14px; overflow-y: auto; font-size: 12px; }
-    .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
-    .mode-switch-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; max-width: 460px; margin: 0 auto 8px; }
-    .mode-btn { background: transparent; color: var(--text-muted); border: none; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .mode-btn.active { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); color: #fff; }
-    .online-lobby-card { background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 12px 14px; max-width: 680px; margin: 0 auto 8px; display: none; flex-direction: column; gap: 8px; }
-    .online-lobby-card.active { display: flex; }
-    .online-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .room-code-input { flex: 1; min-width: 120px; background: var(--bg-base); border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: #fff; padding: 9px 12px; font-size: 15px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
-    .room-code-badge { background: var(--bg-base); border: 1px solid var(--accent-blue); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 15px; font-weight: 900; letter-spacing: 0.16em; color: var(--accent-yellow); }
-    .online-status-pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: var(--accent-blue); }
-    .online-status-pill.ok { background: var(--accent-green-bg); color: #4ade80; }
-    .online-status-pill.warn { background: var(--accent-orange-bg); color: #fdba74; }
-    .online-status-pill.err { background: var(--accent-red-bg); color: #fda4af; }
-    .wait-call-banner { display: none; align-items: center; justify-content: center; padding: 12px; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.12); border: 1px dashed var(--accent-blue); color: var(--accent-blue); font-size: 13px; font-weight: 800; margin-top: 8px; }
-    .wait-call-banner.active { display: flex; }
+    .modal-box { background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius); width: 100%; max-width: 780px; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .result-modal-box { max-width: 780px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .modal-header h3 { font-size: 14px; font-weight: 900; }
+    .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; line-height: 1; padding: 0 6px; }
+    .modal-body { padding: 12px 14px; overflow-y: auto; overflow-x: auto; font-size: 12px; min-height: 0; }
+    .modal-footer { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+
+    .outcome-hero {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-light);
+      background: rgba(7, 13, 25, 0.78); margin: 8px 0;
+    }
+    .outcome-hero.td { border-color: #4ade80; background: rgba(34, 197, 94, 0.14); }
+    .outcome-hero.fd { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .outcome-hero.int { border-color: #c084fc; background: rgba(168, 85, 247, 0.16); }
+    .outcome-hero.sack, .outcome-hero.tod { border-color: #fb7185; background: rgba(244, 63, 94, 0.14); }
+    .outcome-hero.away { border-color: #cbd5e1; background: rgba(148, 163, 184, 0.14); }
+    .outcome-verdict { font-size: 17px; font-weight: 900; letter-spacing: 0.03em; color: #fff; }
+    .outcome-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .outcome-stat { text-align: right; font-variant-numeric: tabular-nums; }
+    .outcome-stat strong { display: block; font-size: 20px; font-weight: 900; color: #fff; }
+    .outcome-stat span { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+
+    .popup-story-box { background: var(--bg-card); border-left: 3px solid var(--accent-blue); border-radius: 6px; padding: 8px 10px; margin: 8px 0; line-height: 1.5; color: #f1f5f9; }
+    .popup-story-list { margin-top: 5px; padding-left: 16px; color: #cbd5e1; font-size: 11px; }
+    .popup-story-list li { margin-bottom: 2px; }
+
+    .diagram-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    .diagram-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .diagram-toggle-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 6px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .diagram-toggle-btn.active { background: var(--accent-blue-bg); color: var(--accent-blue); border-color: var(--accent-blue); }
+    .diagram-field-wrap { width: 100%; border-radius: 10px; overflow: hidden; border: 2px solid var(--border-light); background: #14532d; margin: 6px 0; }
+    .diagram-field-img { width: 100%; height: auto; display: block; }
+    .diagram-fallback { padding: 18px; text-align: center; color: #fef08a; font-size: 12px; font-weight: 700; background: #14532d; }
+    .diagram-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; color: var(--text-muted); margin-top: 6px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; display: inline-block; }
+    .legend-line { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+    .diagram-meta-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 10px; }
+    .meta-pill { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; font-weight: 700; color: #e2e8f0; }
+    .meta-pill.tackle-pill { background: rgba(250, 204, 21, 0.18); border-color: #facc15; color: #fef08a; font-weight: 900; }
+    .meta-pill.sack-pill { background: rgba(225, 29, 72, 0.26); border-color: #fb7185; color: #ffe4e6; font-weight: 900; }
+    .meta-pill.int-pill { background: rgba(168, 85, 247, 0.28); border-color: #c084fc; color: #f3e8ff; font-weight: 900; }
+    .meta-pill.away-pill { background: rgba(148, 163, 184, 0.22); border-color: #cbd5e1; color: #f8fafc; font-weight: 900; }
+
+    .coverage-box {
+      background: rgba(7, 13, 25, 0.72); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      padding: 8px 10px; margin: 6px 0; font-size: 11px;
+    }
+    .coverage-box-title { font-size: 10px; font-weight: 900; color: var(--accent-blue); margin-bottom: 5px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .coverage-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cov-tag { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; border: 1px solid transparent; }
+    .cov-man { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border-color: #818cf8; }
+    .cov-deep { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border-color: #34d399; }
+    .cov-under { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border-color: #38bdf8; }
+    .cov-blitz { background: rgba(244, 63, 94, 0.22); color: #fecdd3; border-color: #fb7185; }
+
+    .matchup-table { width: 100%; min-width: 480px; border-collapse: collapse; text-align: center; }
+    .matchup-table th, .matchup-table td { border: 1px solid var(--border); padding: 7px 5px; font-size: 11px; }
+    .matchup-table th { background: var(--bg-card); color: #fff; font-weight: 800; }
+    .matchup-table td.row-head { background: var(--bg-card); text-align: left; font-weight: 800; white-space: nowrap; padding-left: 8px; }
+    .cell-mod { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .config-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .config-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
+    .config-section h4 { font-size: 12px; font-weight: 800; color: var(--accent-blue); margin-bottom: 8px; }
+    .config-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+    .config-row label { font-size: 11px; color: var(--text-muted); }
+    .config-row input { width: 72px; background: var(--bg-base); border: 1px solid var(--border-light); border-radius: 4px; color: #fff; padding: 4px 6px; font-size: 12px; text-align: right; }
+
     @media (max-width: 860px) {
       .brand-sub, .phase-pill { display: none; }
-      .p1-grid { grid-template-columns: 1fr; }
-      #phase-2.active { display: flex; flex-direction: column; gap: 8px; }
+      .main-area { padding: 8px 10px; }
+      .p1-grid { grid-template-columns: 1fr; gap: 8px; }
+      #phase-2.active { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
       .p2-left, .p2-right { display: contents; }
-      .mobile-tabs#p2-tabs, .mobile-tabs#p3-tabs { display: grid; }
-      .play-grid { grid-template-columns: repeat(2, 1fr); }
-      .p3-pbp-grid { grid-template-columns: 1fr; }
+      .scoreboard { order: 1; padding: 7px 10px; flex-shrink: 0; }
+      .field-card { order: 2; padding: 6px 10px; flex-shrink: 0; }
+      .field-track { height: 36px; }
+      .mobile-tabs#p2-tabs { display: grid; order: 3; }
+      .result-card { order: 4; }
+      .playcall-card { order: 5; flex: 1 1 0%; min-height: 0; }
+      .log-card { order: 6; flex: 1 1 0%; min-height: 0; display: none; }
+      #phase-2.mobile-log-active .result-card, #phase-2.mobile-log-active .playcall-card { display: none; }
+      #phase-2.mobile-log-active .log-card { display: flex; }
+      .play-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+      .p3-allpos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .mobile-tabs#p3-tabs { display: grid; flex-shrink: 0; }
+      .p3-pbp-grid { grid-template-columns: 1fr; gap: 0; flex: 1 1 0%; min-height: 0; overflow: hidden; }
+      #pbp-card-opp { display: none; }
+      #phase-3.mobile-opp-active #pbp-card-user { display: none; }
+      #phase-3.mobile-opp-active #pbp-card-opp { display: flex; }
+      .config-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -180,569 +343,1669 @@
       <div id="phase-pill" class="phase-pill">PHASE 1 / 選手選択</div>
       <div class="header-actions">
         <button class="btn-header" id="btn-open-chart" type="button">相性表</button>
-        <button class="btn-header" id="btn-reset-game" type="button">リセット</button>
+        <button class="btn-header" id="btn-open-config" type="button">設定</button>
       </div>
     </header>
 
     <main class="main-area">
+      <!-- PHASE 1 -->
       <section id="phase-1" class="phase-view active">
         <div class="p1-header">
-          <div class="mode-switch-bar">
-            <button type="button" class="mode-btn active" id="mode-cpu-btn">対CPUモード</button>
-            <button type="button" class="mode-btn" id="mode-online-btn">オンライン対戦（RTDB）</button>
-          </div>
-          <div class="online-lobby-card" id="online-lobby-card">
-            <div class="online-row" style="justify-content:space-between;">
-              <strong style="font-size:13px;">ルームコード対戦ロビー</strong>
-              <span class="online-status-pill" id="online-conn-status">未接続</span>
-            </div>
-            <div class="online-row" id="lobby-actions-row">
-              <button type="button" class="btn-primary" id="btn-create-room" style="flex:1;">ルーム作成 (Host)</button>
-              <input type="text" class="room-code-input" id="input-room-code" maxlength="6" placeholder="コード" />
-              <button type="button" class="btn-secondary" id="btn-join-room">参加 (Guest)</button>
-            </div>
-            <div class="online-row" id="lobby-room-info" style="display:none;justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="room-code-badge" id="display-room-code">------</span>
-                <button type="button" class="btn-secondary" id="btn-copy-room-code" style="padding:5px 10px;font-size:11px;">コピー</button>
-              </div>
-              <span class="online-status-pill warn" id="display-room-players">相手待ち…</span>
-            </div>
-          </div>
           <h2>ファンタジー選手を 2名 選択</h2>
-          <p id="p1-subtitle">選んだ2ポジションの獲得FP合計で勝負</p>
+          <p>CPU戦またはFirebase RTDB対人戦（対人は初回攻撃をランダム決定）</p>
         </div>
-        <div class="p1-grid-wrap"><div id="p1-grid" class="p1-grid"></div></div>
+        <div class="mode-bar">
+          <button class="mode-btn active" id="mode-cpu" type="button">CPU対戦</button>
+          <button class="mode-btn" id="mode-rtdb" type="button">オンライン対戦（RTDB）</button>
+          <div class="rtdb-box" id="rtdb-box">
+            <button class="btn-secondary" id="btn-rtdb-host" type="button">ルーム作成 (Host)</button>
+            <input class="rtdb-input" id="rtdb-code-input" maxlength="6" placeholder="6桁コード" />
+            <button class="btn-secondary" id="btn-rtdb-join" type="button">参加 (Guest)</button>
+            <span class="rtdb-status" id="rtdb-status">未接続</span>
+          </div>
+        </div>
+        <div class="p1-grid-wrap">
+          <div id="p1-grid" class="p1-grid"></div>
+        </div>
         <div class="p1-footer">
           <div class="p1-status" id="p1-status">選択中: <strong>0 / 2</strong></div>
           <button id="btn-start-drive" class="btn-primary" type="button" disabled>開始！</button>
         </div>
       </section>
 
+      <!-- PHASE 2 -->
       <section id="phase-2" class="phase-view">
         <div class="p2-left">
           <div class="scoreboard">
             <div class="score-team">
-              <span class="score-label">YOU</span>
+              <span class="score-label">YOU (あなた)</span>
               <span class="score-value" id="sb-user-fp">0.00 FP</span>
               <span class="score-picks" id="sb-user-picks">-- / --</span>
             </div>
             <div class="score-center">
               <span class="drive-badge off" id="sb-drive-badge">あなたの攻撃</span>
               <div class="down-dist" id="sb-down-dist">1st &amp; 10</div>
-              <div class="ball-spot" id="sb-ball-spot">自陣 25yd</div>
+              <div class="ball-spot" id="sb-ball-spot">自陣 25 yd</div>
             </div>
-            <div class="score-team cpu">
-              <span class="score-label">OPP</span>
-              <span class="score-value masked" id="sb-cpu-fp">??? FP</span>
-              <span class="score-picks">非公開</span>
+            <div class="score-team opp">
+              <span class="score-label" id="sb-opp-label">CPU (相手)</span>
+              <span class="score-value masked" id="sb-opp-fp">??? FP</span>
+              <span class="score-picks">選手: 非公開</span>
             </div>
           </div>
+
           <div class="field-card">
-            <div class="field-header"><span>OWN</span><span id="field-status-text">1st Downまで 10 yd</span><span>TD</span></div>
+            <div class="field-header">
+              <span>OWN</span>
+              <span id="field-status-text">1st Downまで 10 yd</span>
+              <span>OPP TD</span>
+            </div>
             <div class="field-track">
               <div class="endzone own">OWN</div>
               <div class="field-playarea">
-                <div class="yard-line" style="left:25%"></div><div class="yard-line" style="left:50%"></div><div class="yard-line" style="left:75%"></div>
+                <div class="yard-line" style="left:10%"></div><div class="yard-line" style="left:20%"></div>
+                <div class="yard-line" style="left:30%"></div><div class="yard-line" style="left:40%"></div>
+                <div class="yard-line" style="left:50%"></div><div class="yard-line" style="left:60%"></div>
+                <div class="yard-line" style="left:70%"></div><div class="yard-line" style="left:80%"></div>
+                <div class="yard-line" style="left:90%"></div>
                 <div class="first-down-line" id="first-down-line" style="left:35%"></div>
                 <div class="ball-marker" id="ball-marker" style="left:25%">🏈</div>
               </div>
               <div class="endzone opp">TD</div>
             </div>
           </div>
+
           <div class="playcall-card">
-            <div class="section-title"><span id="playcall-title">オフェンスプレーを選択</span><span id="playcall-hint"></span></div>
+            <div class="section-title">
+              <span id="playcall-title">オフェンスプレーを選択（Setback）</span>
+              <span class="hint" id="playcall-hint">1st down更新で継続</span>
+            </div>
             <div id="play-grid" class="play-grid"></div>
-            <div id="wait-call-banner" class="wait-call-banner">相手のコール待ち…</div>
             <div id="drive-end-box" class="drive-end-box">
-              <div id="drive-end-title" style="font-size:18px;font-weight:900;color:var(--accent-yellow);">ドライブ終了！</div>
-              <div id="drive-end-desc" style="font-size:12px;color:var(--text-muted);"></div>
-              <button id="btn-next-drive" class="btn-primary" type="button">次へ</button>
+              <div class="drive-end-title" id="drive-end-title">ドライブ終了！</div>
+              <div class="drive-end-desc" id="drive-end-desc"></div>
+              <button id="btn-next-drive" class="btn-primary" type="button">次のフェーズへ進む</button>
             </div>
           </div>
         </div>
+
         <div class="mobile-tabs" id="p2-tabs">
           <button class="mobile-tab-btn active" id="tab-p2-play" type="button">プレー</button>
           <button class="mobile-tab-btn" id="tab-p2-log" type="button">ログ (0)</button>
         </div>
+
         <div class="p2-right">
           <div class="result-card">
-            <div class="section-title"><span>最新プレー結果</span><span id="result-play-tag">待機中</span></div>
-            <div id="result-body" style="font-size:12px;color:var(--text-muted);">プレーを選択してください。</div>
+            <div class="section-title">
+              <span>最新プレー結果</span>
+              <span class="hint" id="result-play-tag">待機中</span>
+            </div>
+            <div id="result-body">
+              <div class="result-empty">プレーを選択すると結果が表示されます。</div>
+            </div>
           </div>
+
           <div class="log-card">
-            <div class="section-title"><span>プレーログ</span><span id="log-count">0 プレー</span></div>
-            <div class="log-scroll" id="log-scroll"></div>
+            <div class="section-title">
+              <span>プレーログ（タップで画像拡大）</span>
+              <span class="hint" id="log-count">0 プレー</span>
+            </div>
+            <div class="log-scroll" id="log-scroll">
+              <div class="log-empty">まだプレーがありません</div>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- PHASE 3 -->
       <section id="phase-3" class="phase-view">
         <div class="p3-banner">
-          <div class="p3-team-box"><span class="score-label">YOU</span><span id="p3-user-fp" style="font-size:22px;font-weight:900;">0.00 FP</span><span id="p3-user-picks" class="score-picks"></span></div>
-          <div class="p3-winner-center"><div id="p3-result-label" class="p3-result-label win">WIN!</div><div id="p3-result-diff" style="font-size:11px;color:var(--text-muted);"></div></div>
-          <div class="p3-team-box cpu"><span class="score-label">OPP</span><span id="p3-cpu-fp" style="font-size:22px;font-weight:900;">0.00 FP</span><span id="p3-cpu-picks" class="score-picks"></span></div>
+          <div class="p3-team-box">
+            <span class="score-label">YOU (あなた)</span>
+            <span class="p3-team-fp" id="p3-user-fp">0.00 FP</span>
+            <span class="p3-team-picks" id="p3-user-picks">-- / --</span>
+          </div>
+          <div class="p3-winner-center">
+            <div class="p3-result-label win" id="p3-result-label">WIN!</div>
+            <div class="p3-result-diff" id="p3-result-diff">差: +0.00 FP</div>
+          </div>
+          <div class="p3-team-box opp">
+            <span class="score-label" id="p3-opp-label">CPU (相手)</span>
+            <span class="p3-team-fp" id="p3-opp-fp">0.00 FP</span>
+            <span class="p3-team-picks" id="p3-opp-picks">-- / --</span>
+          </div>
         </div>
-        <div class="p3-allpos-card"><div class="p3-allpos-grid" id="p3-allpos-grid"></div></div>
+
+        <div class="p3-allpos-card">
+          <div class="p3-allpos-title">
+            <span>全ポジション獲得FP比較（実際のプレー結果ベース・未選択も含む）</span>
+            <span style="color:var(--accent-blue);">青枠 = あなた選択</span>
+          </div>
+          <div class="p3-allpos-grid" id="p3-allpos-grid"></div>
+        </div>
+
         <div class="mobile-tabs" id="p3-tabs">
           <button class="mobile-tab-btn active" id="tab-p3-user" type="button">自分の攻撃</button>
-          <button class="mobile-tab-btn" id="tab-p3-cpu" type="button">相手の攻撃</button>
+          <button class="mobile-tab-btn" id="tab-p3-opp" type="button">相手の攻撃</button>
         </div>
+
         <div class="p3-pbp-grid">
-          <div class="pbp-card" id="pbp-card-user"><div class="section-title"><span>自分の攻撃</span><span id="pbp-user-count">0</span></div><div class="pbp-scroll" id="pbp-user-scroll"></div></div>
-          <div class="pbp-card" id="pbp-card-cpu"><div class="section-title"><span>相手の攻撃</span><span id="pbp-cpu-count">0</span></div><div class="pbp-scroll" id="pbp-cpu-scroll"></div></div>
+          <div class="pbp-card" id="pbp-card-user">
+            <div class="section-title"><span>自分の攻撃 Play-by-Play</span><span class="hint" id="pbp-user-count">0 プレー</span></div>
+            <div class="pbp-scroll" id="pbp-user-scroll"></div>
+          </div>
+          <div class="pbp-card" id="pbp-card-opp">
+            <div class="section-title"><span>相手の攻撃 Play-by-Play</span><span class="hint" id="pbp-opp-count">0 プレー</span></div>
+            <div class="pbp-scroll" id="pbp-opp-scroll"></div>
+          </div>
         </div>
+
         <div class="p3-footer">
-          <button class="btn-primary" id="btn-rematch-back" type="button">選手選択へ戻る</button>
+          <button class="btn-secondary" id="btn-rematch-same" type="button">同じ選手で再戦</button>
+          <button class="btn-primary" id="btn-reset-game" type="button">選手選択へ戻る</button>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- MODAL: PLAY RESULT POPUP (with Tracking Image) -->
   <div class="modal-backdrop" id="modal-play-result">
-    <div class="modal-box">
-      <div class="modal-header"><h3 id="popup-result-title">プレー結果</h3><button class="modal-close" data-close="modal-play-result" type="button">&times;</button></div>
+    <div class="modal-box result-modal-box">
+      <div class="modal-header">
+        <h3 id="popup-result-title">プレー結果</h3>
+        <button class="modal-close" data-close="modal-play-result" type="button">&times;</button>
+      </div>
       <div class="modal-body" id="popup-result-body"></div>
-      <div class="modal-footer"><button class="btn-primary" id="btn-popup-next" type="button">次へ</button></div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="btn-popup-next" type="button">次のプレーへ</button>
+      </div>
     </div>
   </div>
 
+  <!-- MODAL: TRACKING IMAGE (from Log click) -->
+  <div class="modal-backdrop" id="modal-diagram">
+    <div class="modal-box result-modal-box">
+      <div class="modal-header">
+        <h3 id="diagram-modal-title">トラッキング画像</h3>
+        <button class="modal-close" data-close="modal-diagram" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="diagram-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-close="modal-diagram" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MATCHUP CHART -->
   <div class="modal-backdrop" id="modal-chart">
     <div class="modal-box">
-      <div class="modal-header"><h3>相性表</h3><button class="modal-close" data-close="modal-chart" type="button">&times;</button></div>
-      <div class="modal-body"><table id="chart-table" style="width:100%;border-collapse:collapse;font-size:11px;"></table></div>
+      <div class="modal-header">
+        <h3>オフェンス vs ディフェンス 相性表（OFF目線基準）</h3>
+        <button class="modal-close" data-close="modal-chart" type="button">&times;</button>
+      </div>
+      <div class="modal-body"><table class="matchup-table" id="chart-table"></table></div>
     </div>
   </div>
 
-  <script>
-    const GAME_CONFIG = {
+  <!-- MODAL: CONFIG -->
+  <div class="modal-backdrop" id="modal-config">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>パラメータ設定（GAME_CONFIG）</h3>
+        <button class="modal-close" data-close="modal-config" type="button">&times;</button>
+      </div>
+      <div class="modal-body"><div class="config-grid" id="config-form"></div></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-config-reset" type="button">初期値に戻す</button>
+        <button class="btn-primary" id="btn-config-apply" type="button">適用</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const FIREBASE_CONFIG = null;
+    const CENTER_X = 26.65;
+
+    const DEFAULT_CONFIG = {
       drive: { startYardLine: 25, yardsToFirstDown: 10, maxDowns: 4 },
       baseYards: {
-        inside_run: [0, 6], outside_run: [-3, 9], draw: [-1, 7],
-        short_pass: [0, 6], long_pass: [-6, 18], screen: [-2, 10]
+        inside_run: [-1, 4], outside_run: [-3, 6], draw: [-2, 5],
+        short_pass: [0, 6], long_pass: [14, 28], screen: [-2, 9]
       },
-      fantasyPoints: { passYard: 0.04, rushYard: 0.1, recYard: 0.1, passTD: 4.0, rushRecTD: 6.0, firstDownBonus: 0.5, sackPenalty: -0.5 },
+      fantasyPoints: { passYard: 0.04, rushYard: 0.1, recYard: 0.1, passTD: 4.0, rushRecTD: 6.0, firstDownBonus: 0.5, sackPenalty: -0.5, intPenalty: -2.0 },
       matchups: {
-        inside_run:  { zone: { min: -2, grade: "不利", cls: "badge-bad" }, zone_blitz: { min: -3, grade: "不利", cls: "badge-bad" }, man: { min: 1, grade: "有利", cls: "badge-good" }, man_blitz: { min: 0, grade: "互角", cls: "badge-even" } },
-        outside_run: { zone: { min: -2, grade: "不利", cls: "badge-bad" }, zone_blitz: { min: -3, grade: "不利", cls: "badge-bad" }, man: { min: 2, grade: "有利", cls: "badge-good" }, man_blitz: { min: 0, grade: "互角", cls: "badge-even" } },
-        draw:        { zone: { min: -1, grade: "不利", cls: "badge-bad" }, zone_blitz: { min: 3, grade: "有利", cls: "badge-good" }, man: { min: 1, grade: "互角", cls: "badge-even" }, man_blitz: { min: 0, grade: "互角", cls: "badge-even" } },
-        short_pass:  { zone: { min: 1, grade: "有利", cls: "badge-good" }, zone_blitz: { min: 2, grade: "有利", cls: "badge-good" }, man: { min: -2, grade: "不利", cls: "badge-bad" }, man_blitz: { min: 6, grade: "大有利", cls: "badge-great" } },
-        long_pass:   { zone: { min: 2, grade: "有利", cls: "badge-good" }, zone_blitz: { min: 5, grade: "有利", cls: "badge-good" }, man: { min: -3, grade: "不利", cls: "badge-bad" }, man_blitz: { min: -8, grade: "大不利", cls: "badge-terrible" } },
-        screen:      { zone: { min: -1, grade: "互角", cls: "badge-even" }, zone_blitz: { min: 4, grade: "大有利", cls: "badge-great" }, man: { min: -1, grade: "不利", cls: "badge-bad" }, man_blitz: { min: 5, grade: "大有利", cls: "badge-great" } }
+        inside_run:  { zone: { min: -2, max: -2, tier: -1 }, cover2: { min: -1, max: -1, tier: 0 },  zone_blitz: { min: -3, max: -2, tier: -1 }, man: { min: 0, max: 1, tier: 1 },  man_blitz: { min: -1, max: 0, tier: 0 } },
+        outside_run: { zone: { min: -2, max: -2, tier: -1 }, cover2: { min: -2, max: -1, tier: -1 }, zone_blitz: { min: -3, max: -3, tier: -1 }, man: { min: 0, max: 2, tier: 1 },  man_blitz: { min: -1, max: 0, tier: 0 } },
+        draw:        { zone: { min: -2, max: -1, tier: -1 }, cover2: { min: -1, max: 0, tier: 0 },   zone_blitz: { min: 1, max: 3, tier: 1 },   man: { min: -1, max: 1, tier: 0 }, man_blitz: { min: -1, max: 0, tier: 0 } },
+        short_pass:  { zone: { min: 0, max: 2, tier: 1 },   cover2: { min: -2, max: 0, tier: -1 },  zone_blitz: { min: 1, max: 3, tier: 1 },   man: { min: -2, max: -2, tier: -1 },man_blitz: { min: 4, max: 8, tier: 2 } },
+        long_pass:   { zone: { min: -4, max: 4, tier: 1 },   cover2: { min: -6, max: 2, tier: -1 },  zone_blitz: { min: -2, max: 6, tier: 1 },   man: { min: -8, max: -2, tier: -1 },man_blitz: { min: -12, max: -6, tier: -2 } },
+        screen:      { zone: { min: -1, max: 0, tier: 0 },  cover2: { min: -2, max: -1, tier: -1 }, zone_blitz: { min: 3, max: 6, tier: 2 },   man: { min: -2, max: -1, tier: -1 },man_blitz: { min: 3, max: 7, tier: 2 } }
       }
     };
+
+    function cloneConfig(cfg) {
+      if (typeof structuredClone === "function") return structuredClone(cfg);
+      return JSON.parse(JSON.stringify(cfg));
+    }
+
+    let GAME_CONFIG = cloneConfig(DEFAULT_CONFIG);
+
     const POSITIONS = [
-      { id: "QB", icon: "🎯", name: "クォーターバック", rules: "パスヤード/TD・サック減点" },
+      { id: "QB", icon: "🎯", name: "クォーターバック", rules: "パスヤード/TD・サック/INTペナルティ" },
       { id: "RB", icon: "🏃", name: "ランニングバック", rules: "ラン/スクリーン獲得ヤード・TD" },
-      { id: "TE", icon: "🛡️", name: "タイトエンド", rules: "ショート/チェックダウン獲得ヤード・TD" },
-      { id: "WR", icon: "⚡", name: "ワイドレシーバー", rules: "パスキャッチヤード・TD" }
+      { id: "TE", icon: "🛡️", name: "タイトエンド",     rules: "TE宛てパスキャッチヤード・TD" },
+      { id: "WR", icon: "⚡", name: "ワイドレシーバー", rules: "WR宛てパスキャッチヤード・TD" }
     ];
+
     const OFFENSE_PLAYS = [
-      { id: "inside_run", label: "インサイドラン", type: "run", tag: "RUN", desc: "中央〜左右ギャップ" },
-      { id: "outside_run", label: "アウトサイドラン", type: "run", tag: "RUN", desc: "外角ゾーンラン" },
-      { id: "draw", label: "ドロー", type: "run", tag: "RUN", desc: "遅めのフェイクラン" },
-      { id: "short_pass", label: "ショートパス", type: "pass", tag: "PASS", desc: "短めルート＋YAC" },
-      { id: "long_pass", label: "ロングパス", type: "pass", tag: "PASS", desc: "深めルート狙い" },
-      { id: "screen", label: "スクリーン", type: "pass", tag: "PASS", desc: "RBへ短く＋YAC" }
+      { id: "inside_run",  label: "インサイドラン",   type: "run",  tag: "RUN",  desc: "左右A/Bギャップ・ゾーンラン" },
+      { id: "outside_run", label: "アウトサイドラン", type: "run",  tag: "RUN",  desc: "外角ゾーンラン" },
+      { id: "draw",        label: "ドロー",           type: "run",  tag: "RUN",  desc: "遅めのフェイクラン" },
+      { id: "short_pass",  label: "ショートパス",     type: "pass", tag: "PASS", desc: "LOS+4〜8yd付近＋YAC" },
+      { id: "long_pass",   label: "ロングパス",       type: "pass", tag: "PASS", desc: "LOS+14〜28ydの深めショット" },
+      { id: "screen",      label: "スクリーン",       type: "pass", tag: "PASS", desc: "RBへ短く＋YAC" }
     ];
+
     const DEFENSE_PLAYS = [
-      { id: "zone", label: "ゾーン", blitz: false, tag: "COVERAGE", desc: "Cover 2 / 3" },
-      { id: "zone_blitz", label: "ゾーンブリッツ", blitz: true, tag: "BLITZ", desc: "2人ブリッツ" },
-      { id: "man", label: "マンツーマン", blitz: false, tag: "COVERAGE", desc: "7人マンカバー" },
-      { id: "man_blitz", label: "マンツーマンブリッツ", blitz: true, tag: "BLITZ", desc: "強襲ブリッツ" }
+      { id: "zone",       label: "ゾーン",               blitz: false, tag: "COVER 2 / 3",          desc: "Cover 2 または Cover 3（ランダム）" },
+      { id: "zone_blitz", label: "ゾーンブリッツ",       blitz: true,  tag: "DL4+LB2 BLITZ / Z2U3", desc: "DL+LB2人ブリッツ・Deep2/Under3" },
+      { id: "man",        label: "マンツーマン",         blitz: false, tag: "MAN ASSIGN",           desc: "各DB/LBのマンカバー相手を表示" },
+      { id: "man_blitz",  label: "マンツーマンブリッツ", blitz: true,  tag: "DL4+LB2 BLITZ / D2M3", desc: "DL+LB2人ブリッツ・Deep2/Man3" }
     ];
+
+    const TIER_MAP = {
+      2: { text: "大有利", cls: "badge-great" },
+      1: { text: "有利",   cls: "badge-good" },
+      0: { text: "互角",   cls: "badge-even" },
+      "-1": { text: "不利", cls: "badge-bad" },
+      "-2": { text: "大不利", cls: "badge-terrible" }
+    };
 
     const state = {
-      phase: 1, userPicks: [], cpuPicks: [], currentDrive: "user",
-      ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false,
-      userTotalFP: 0, cpuTotalFP: 0, userDriveLogs: [], cpuDriveLogs: [],
-      mode: "cpu", onlineRole: null, roomCode: null,
-      myDraftLocked: false, myPendingCall: null, lastShownPlayKey: null
+      mode: "cpu", rtdbRole: null, rtdbRoom: null, starterSide: "user",
+      phase: 1, userPicks: [], oppPicks: [],
+      currentDrive: "user", ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false,
+      userTotalFP: 0, oppTotalFP: 0, userDriveLogs: [], oppDriveLogs: [],
+      playLock: false,
+      diagramLayers: { zones: true, blocks: true, manLines: true }
     };
 
+    let rtdbDb = null;
     const $ = (id) => document.getElementById(id);
-    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-    const getOff = (id) => OFFENSE_PLAYS.find(p => p.id === id);
-    const getDef = (id) => DEFENSE_PLAYS.find(p => p.id === id);
-    const spotText = (y) => y >= 100 ? "TD" : y <= 0 ? "自陣EZ" : y === 50 ? "50yd" : y < 50 ? `自陣 ${y}yd` : `敵陣 ${100 - y}yd`;
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const getOffPlay = (id) => OFFENSE_PLAYS.find(p => p.id === id);
+    const getDefPlay = (id) => {
+      if (id === "cover2") return { id: "cover2", label: "ゾーン (COVER 2)", blitz: false, tag: "COVER 2", desc: "Cover 2" };
+      return DEFENSE_PLAYS.find(p => p.id === id) || DEFENSE_PLAYS[0];
+    };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const round2 = (v) => Math.round(v * 100) / 100;
 
-    function switchPhase(n) {
-      state.phase = n;
-      [1, 2, 3].forEach(i => $(`phase-${i}`).classList.toggle("active", i === n));
-      $("phase-pill").textContent = n === 1 ? "PHASE 1 / 選手選択" : n === 2 ? (state.currentDrive === "user" ? "PHASE 2 / あなたの攻撃" : "PHASE 2 / あなたの守備") : "PHASE 3 / 結果比較";
+    function formatYardSpot(yard) {
+      if (yard >= 100) return "ENDZONE (TD)";
+      if (yard <= 0) return "自陣EZ";
+      if (yard === 50) return "50 yd";
+      return yard < 50 ? `自陣 ${yard}yd` : `敵陣 ${100 - yard}yd`;
     }
 
-    function renderPhase1() {
-      $("p1-grid").innerHTML = POSITIONS.map(p => {
-        const sel = state.userPicks.includes(p.id);
-        return `<div class="pos-card ${sel ? "selected" : ""}" data-pos="${p.id}"><div class="pos-card-top"><div class="pos-badge"><span>${p.icon}</span><span>${p.id}</span></div><div class="pos-check">✓</div></div><div class="pos-name">${p.name}</div><div class="pos-rules">${p.rules}</div></div>`;
-      }).join("");
-      $("p1-grid").querySelectorAll(".pos-card").forEach(el => el.addEventListener("click", () => {
-        if (state.mode === "online" && state.myDraftLocked) return;
-        const id = el.dataset.pos;
-        if (state.userPicks.includes(id)) state.userPicks = state.userPicks.filter(x => x !== id);
-        else if (state.userPicks.length < 2) state.userPicks.push(id);
-        renderPhase1();
-        window.__rtdbSyncDraftBtn?.();
-      }));
-      $("p1-status").innerHTML = `選択中: <strong>${state.userPicks.length} / 2</strong> ${state.userPicks.join(", ")}`;
-      $("btn-start-drive").disabled = state.userPicks.length !== 2 || (state.mode === "online" && (state.myDraftLocked || !state.roomCode));
-    }
-
-    function calcFP(offId, yards, isTD, isFD, isSack, picks) {
-      const fp = GAME_CONFIG.fantasyPoints;
-      const all = { QB: 0, RB: 0, TE: 0, WR: 0 };
-      const isPass = ["short_pass", "long_pass", "screen"].includes(offId);
-      if (isSack) all.QB = fp.sackPenalty;
-      else if (isPass) {
-        all.QB = +(Math.max(0, yards) * fp.passYard + (isTD ? fp.passTD : 0) + (isFD ? fp.firstDownBonus * 0.5 : 0)).toFixed(2);
-        const recPos = offId === "screen" ? "RB" : offId === "short_pass" ? "TE" : "WR";
-        all[recPos] = +(Math.max(0, yards) * fp.recYard + (isTD ? fp.rushRecTD : 0) + (isFD ? fp.firstDownBonus : 0)).toFixed(2);
-      } else {
-        all.RB = +(Math.max(0, yards) * fp.rushYard + (isTD ? fp.rushRecTD : 0) + (isFD ? fp.firstDownBonus : 0)).toFixed(2);
-      }
-      const breakdown = picks.map(pos => ({ pos, pts: all[pos] || 0 }));
-      return { total: +breakdown.reduce((s, x) => s + x.pts, 0).toFixed(2), breakdown, all };
-    }
-
-    function executePlay(offId, defId, showPopup = true) {
-      if (state.driveEnded) return;
-      const isUserOff = state.currentDrive === "user";
-      const [bMin, bMax] = GAME_CONFIG.baseYards[offId];
+    function getPerspectiveMatchup(offId, defId, isUserOff) {
       const m = GAME_CONFIG.matchups[offId][defId];
-      const isPass = ["short_pass", "long_pass", "screen"].includes(offId);
-      const isSack = isPass && getDef(defId).blitz && Math.random() < 0.24;
-      let yards = isSack ? randInt(-8, -3) : randInt(bMin + m.min, bMax + m.min);
-      const prevYard = state.ballYard, prevDown = state.down, toGo = Math.max(1, state.firstDownYard - prevYard);
-      let newYard = prevYard + yards, isTD = false, isFD = false, status = "";
-      if (newYard >= 100) { yards = 100 - prevYard; newYard = 100; isTD = true; state.driveEnded = true; status = "TOUCHDOWN!"; }
-      else if (newYard <= 0) { yards = -prevYard; newYard = 0; state.driveEnded = true; status = "SAFETY"; }
-      else if (newYard >= state.firstDownYard) { isFD = true; state.down = 1; state.firstDownYard = Math.min(100, newYard + 10); status = "1st DOWN!"; }
-      else if (state.down >= 4) { state.driveEnded = true; status = "TURNOVER"; }
-      else { state.down += 1; status = `次: ${state.down}th & ${state.firstDownYard - newYard}`; }
-      state.ballYard = newYard;
-
-      const picks = isUserOff ? state.userPicks : state.cpuPicks;
-      const fp = calcFP(offId, yards, isTD, isFD, isSack, picks);
-      if (isUserOff) state.userTotalFP = +(state.userTotalFP + fp.total).toFixed(2);
-      else state.cpuTotalFP = +(state.cpuTotalFP + fp.total).toFixed(2);
-
-      const logs = isUserOff ? state.userDriveLogs : state.cpuDriveLogs;
-      const rec = {
-        num: logs.length + 1,
-        downText: `${prevDown}th & ${toGo}`,
-        offId, defId, grade: m.grade, cls: m.cls, yards, isSack, isTD, isFD,
-        prevYard, newYard, status, fpTotal: fp.total, fpBreakdown: fp.breakdown, allPosFP: fp.all, isUserOff
-      };
-      logs.push(rec);
-      updateHUD(rec);
-      if (showPopup) openResultPopup(rec);
-      return rec;
+      const tier = isUserOff ? m.tier : -m.tier;
+      const info = TIER_MAP[String(tier)] || TIER_MAP["0"];
+      return { tier, label: `${isUserOff ? "OFF目線" : "DEF目線"}: ${info.text}`, cls: info.cls, min: m.min, max: m.max };
     }
 
-    function updateHUD(rec) {
-      $("sb-user-fp").textContent = `${state.userTotalFP.toFixed(2)} FP`;
-      $("sb-user-picks").textContent = state.userPicks.join(" / ");
-      $("sb-cpu-fp").textContent = state.mode === "cpu" ? "??? FP" : "同期中";
-      const isOff = state.currentDrive === "user";
-      $("sb-drive-badge").textContent = isOff ? "あなたの攻撃" : "あなたの守備";
-      $("sb-drive-badge").className = `drive-badge ${isOff ? "off" : "def"}`;
-      const toGo = Math.max(0, state.firstDownYard - state.ballYard);
-      $("sb-down-dist").textContent = state.driveEnded ? "END" : `${state.down}th & ${toGo}`;
-      $("sb-ball-spot").textContent = spotText(state.ballYard);
-      $("field-status-text").textContent = state.driveEnded ? "ドライブ終了" : `1st Downまで ${toGo} yd`;
-      $("ball-marker").style.left = `${Math.max(0, Math.min(100, state.ballYard))}%`;
-      $("first-down-line").style.left = `${Math.max(0, Math.min(100, state.firstDownYard))}%`;
+    function renderOffChip(offId) {
+      const p = getOffPlay(offId);
+      return `<span class="call-chip ${p.type === "run" ? "chip-off-run" : "chip-off-pass"}">OFF: ${p.label}</span>`;
+    }
+    function renderDefChip(defId) {
+      if (defId === "cover2") return `<span class="def-chip chip-def-zone">DEF: ゾーン (COVER 2)</span>`;
+      if (defId === "zone") return `<span class="def-chip chip-def-zone">DEF: ゾーン (COVER 3)</span>`;
+      const p = getDefPlay(defId);
+      const map = { zone_blitz: "chip-def-zone-blitz", man: "chip-def-man", man_blitz: "chip-def-man-blitz" };
+      return `<span class="def-chip ${map[defId] || "chip-def-zone"}">DEF: ${p ? p.label : defId}</span>`;
+    }
 
-      if (rec) {
-        const fpLabel = rec.isUserOff ? `${rec.fpTotal >= 0 ? "+" : ""}${rec.fpTotal.toFixed(2)} FP` : "非公開";
-        $("result-play-tag").textContent = `#${rec.num}`;
-        $("result-body").innerHTML = `<div><strong>${getOff(rec.offId).label}</strong> VS <strong>${getDef(rec.defId).label}</strong> <span class="badge ${rec.cls}">${rec.grade}</span></div><div style="margin-top:4px;font-size:16px;font-weight:900;">${yardsText(rec.yards)} <span style="font-size:12px;color:var(--accent-yellow);">${fpLabel}</span></div><div style="font-size:11px;color:var(--text-muted);">${rec.status}</div>`;
+    function getOutcomeMeta(rec) {
+      if (rec.isTD) return { cls: "td", title: "TOUCHDOWN!", sub: "エンドゾーン到達・ドライブ終了", badge: "TD" };
+      if (rec.isINT) return { cls: "int", title: "INTERCEPTION!", sub: `${rec.tacklerUnit} が奪取・+${rec.intReturnYards}ydリターン`, badge: "INT" };
+      if (rec.isThrowAway) return { cls: "away", title: "THROW AWAY", sub: "サイドライン外へ投棄・サック/INT回避", badge: "0 yd" };
+      if (rec.isSack) return { cls: "sack", title: "QB SACK", sub: `${rec.tacklerUnit} にロスタックル`, badge: `${rec.yards} yd` };
+      if (rec.statusLabel === "TURNOVER ON DOWNS") return { cls: "tod", title: "TURNOVER ON DOWNS", sub: "4thダウン更新失敗・攻守交代", badge: `${rec.yards >= 0 ? "+" : ""}${rec.yards} yd` };
+      if (rec.isFirstDown) return { cls: "fd", title: "1st DOWN!", sub: "ファーストダウン更新・攻撃継続", badge: `${rec.yards >= 0 ? "+" : ""}${rec.yards} yd` };
+      if (rec.isIncomplete) return { cls: "away", title: "INCOMPLETE", sub: `${rec.tacklerUnit} のカバーで不完全`, badge: "0 yd" };
+      if (rec.yards < 0) {
+        const lossAbs = Math.abs(rec.yards);
+        return { cls: "sack", title: `${lossAbs} YD LOSS / TFL`, sub: `${rec.tacklerUnit} のタックルで ${lossAbs} ヤードロスト`, badge: `${rec.yards} yd` };
       }
-      const logs = isOff ? state.userDriveLogs : state.cpuDriveLogs;
+      if (rec.yards === 0) {
+        return { cls: "away", title: "0 YD GAIN (NO GAIN)", sub: `${rec.tacklerUnit} のタックルでゲインなし`, badge: "0 yd" };
+      }
+      return { cls: "fd", title: `+${rec.yards} YD GAIN`, sub: `${rec.tacklerUnit} のタックルまで ${rec.yards} ヤードゲイン`, badge: `+${rec.yards} yd` };
+    }
+
+    function buildCoverageZones(defId, prevYard) {
+      if (defId === "zone") {
+        // Cover 3: Deep 3 (CB1, FS, CB2) + Under 4 (OLB1, MLB, OLB2, SS)
+        return [
+          { label: "C3 L", x: 8.8,      y: prevYard + 17.0, rx: 8.8,  ry: 5.2, kind: "deep" },
+          { label: "C3 M", x: CENTER_X, y: prevYard + 18.0, rx: 8.8,  ry: 5.2, kind: "deep" },
+          { label: "C3 R", x: 44.5,     y: prevYard + 17.0, rx: 8.8,  ry: 5.2, kind: "deep" },
+          { label: "FL L", x: 6.2,      y: prevYard + 5.8,  rx: 5.6,  ry: 2.8, kind: "under" },
+          { label: "HK L", x: 18.6,     y: prevYard + 8.8,  rx: 6.4,  ry: 3.1, kind: "under" },
+          { label: "HK R", x: 34.7,     y: prevYard + 8.8,  rx: 6.4,  ry: 3.1, kind: "under" },
+          { label: "FL R", x: 47.1,     y: prevYard + 5.8,  rx: 5.6,  ry: 2.8, kind: "under" }
+        ];
+      }
+      if (defId === "cover2") {
+        // Cover 2: Deep 2 (FS, SS) + Under 5 (CB1, OLB1, MLB, OLB2, CB2)
+        return [
+          { label: "C2 L", x: 13.3,     y: prevYard + 17.5, rx: 12.6, ry: 5.4, kind: "deep" },
+          { label: "C2 R", x: 40.0,     y: prevYard + 17.5, rx: 12.6, ry: 5.4, kind: "deep" },
+          { label: "FL L", x: 5.8,      y: prevYard + 5.2,  rx: 5.2,  ry: 2.6, kind: "under" },
+          { label: "HK L", x: 15.8,     y: prevYard + 8.2,  rx: 5.8,  ry: 2.9, kind: "under" },
+          { label: "MID",  x: CENTER_X, y: prevYard + 10.2, rx: 6.4,  ry: 3.2, kind: "under" },
+          { label: "HK R", x: 37.5,     y: prevYard + 8.2,  rx: 5.8,  ry: 2.9, kind: "under" },
+          { label: "FL R", x: 47.5,     y: prevYard + 5.2,  rx: 5.2,  ry: 2.6, kind: "under" }
+        ];
+      }
+      if (defId === "zone_blitz") {
+        // Cover 2 Blitz: Deep 2 (FS, SS) + Under 3 (CB1, MLB, CB2)
+        return [
+          { label: "C2 L", x: 13.3,     y: prevYard + 17.5, rx: 12.6, ry: 5.4, kind: "deep" },
+          { label: "C2 R", x: 40.0,     y: prevYard + 17.5, rx: 12.6, ry: 5.4, kind: "deep" },
+          { label: "CL L", x: 8.0,      y: prevYard + 6.4,  rx: 6.4,  ry: 3.0, kind: "under" },
+          { label: "M-IZ", x: CENTER_X, y: prevYard + 7.4,  rx: 6.8,  ry: 3.1, kind: "under" },
+          { label: "CL R", x: 45.3,     y: prevYard + 6.4,  rx: 6.4,  ry: 3.0, kind: "under" }
+        ];
+      }
+      if (defId === "man_blitz") {
+        return [
+          { label: "C2 L", x: 13.3, y: prevYard + 17.5, rx: 10.5, ry: 4.5, kind: "deep" },
+          { label: "C2 R", x: 40.0, y: prevYard + 17.5, rx: 10.5, ry: 4.5, kind: "deep" }
+        ];
+      }
+      return [
+        { label: "2H L", x: 14.0, y: prevYard + 17.5, rx: 9.2, ry: 4.2, kind: "man_shell" },
+        { label: "2H R", x: 39.3, y: prevYard + 17.5, rx: 9.2, ry: 4.2, kind: "man_shell" }
+      ];
+    }
+
+    function buildDefenseAssignments(defId) {
+      if (defId === "zone_blitz") {
+        return {
+          blitzers: ["OLB1", "OLB2"],
+          deepZone: ["FS", "SS"],
+          underZone: ["CB1", "MLB", "CB2"],
+          manAssignments: []
+        };
+      }
+      if (defId === "man_blitz") {
+        return {
+          blitzers: ["OLB1", "OLB2"],
+          deepZone: ["FS", "SS"],
+          underZone: [],
+          manAssignments: [
+            { def: "CB1", off: "WR1" },
+            { def: "CB2", off: "WR2" },
+            { def: "MLB", off: "TE" }
+          ]
+        };
+      }
+      if (defId === "man") {
+        return {
+          blitzers: [],
+          deepZone: ["FS", "SS"],
+          underZone: [],
+          manAssignments: [
+            { def: "CB1",  off: "WR1" },
+            { def: "CB2",  off: "WR2" },
+            { def: "OLB2", off: "TE" },
+            { def: "MLB",  off: "TB" },
+            { def: "OLB1", off: "FB" }
+          ]
+        };
+      }
+      if (defId === "cover2") {
+        return {
+          blitzers: [],
+          deepZone: ["FS", "SS"],
+          underZone: ["CB1", "OLB1", "MLB", "OLB2", "CB2"],
+          manAssignments: []
+        };
+      }
+      return {
+        blitzers: [],
+        deepZone: ["CB1", "FS", "CB2"],
+        underZone: ["OLB1", "MLB", "OLB2", "SS"],
+        manAssignments: []
+      };
+    }
+
+    function simulatePlayPhysics({ offId, defId, prevYard, firstDownYard, down, match }) {
+      const offPlay = getOffPlay(offId);
+      const defPlay = getDefPlay(defId);
+      const isPass = offPlay.type === "pass";
+      const dir = (offId === "inside_run" || offId === "outside_run" || offId === "draw" || offId === "screen")
+        ? (Math.random() < 0.5 ? "left" : "right")
+        : (Math.random() < 0.45 ? "left" : Math.random() < 0.9 ? "right" : "middle");
+      const sign = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+
+      const assign = buildDefenseAssignments(defId);
+      const defRoles = {
+        DE1: "pass_rush", DT1: "pass_rush", NT: "pass_rush", DE2: "pass_rush",
+        OLB1: "under_zone", MLB: "under_zone", OLB2: "under_zone",
+        CB1: "deep_zone", CB2: "deep_zone", FS: "deep_zone", SS: "under_zone"
+      };
+      assign.blitzers.forEach(p => { defRoles[p] = "blitz"; });
+      assign.deepZone.forEach(p => { defRoles[p] = "deep_zone"; });
+      assign.underZone.forEach(p => { defRoles[p] = "under_zone"; });
+      assign.manAssignments.forEach(a => { defRoles[a.def] = "man_cover"; });
+
+      const defBaseCoords = {
+        DE1: { x: CENTER_X - 4.8, y: prevYard + 0.8 }, DT1: { x: CENTER_X - 1.9, y: prevYard + 0.8 },
+        NT:  { x: CENTER_X + 0.2, y: prevYard + 0.8 }, DE2: { x: CENTER_X + 4.8, y: prevYard + 0.8 },
+        OLB1:{ x: CENTER_X - 6.8, y: prevYard + 4.2 }, MLB: { x: CENTER_X,       y: prevYard + 4.6 },
+        OLB2:{ x: CENTER_X + 6.8, y: prevYard + 4.2 },
+        CB1: { x: 8.8,            y: defId === "zone" ? prevYard + 8.0 : prevYard + 5.8 },
+        CB2: { x: 44.5,           y: defId === "zone" ? prevYard + 8.0 : prevYard + 5.8 },
+        FS:  { x: CENTER_X - 6.0, y: prevYard + 14.5 },
+        SS:  { x: CENTER_X + 8.5, y: defId === "zone" ? prevYard + 11.5 : prevYard + 14.5 }
+      };
+
+      const olDefs = [
+        { pos: "LT", x: CENTER_X - 3.6, passTarget: "DE1", runTarget: sign < 0 ? "OLB1" : "DE1" },
+        { pos: "LG", x: CENTER_X - 1.8, passTarget: "DT1", runTarget: sign < 0 ? "DT1" : "NT" },
+        { pos: "C",  x: CENTER_X,       passTarget: "NT",  runTarget: "MLB" },
+        { pos: "RG", x: CENTER_X + 1.8, passTarget: "DT1", runTarget: sign > 0 ? "DT1" : "NT" },
+        { pos: "RT", x: CENTER_X + 3.6, passTarget: "DE2", runTarget: sign > 0 ? "OLB2" : "DE2" }
+      ];
+
+      const blockerEngagements = olDefs.map(o => {
+        const aimTarget = isPass ? o.passTarget : o.runTarget;
+        const tc = defBaseCoords[aimTarget] || { x: o.x, y: prevYard + 1.0 };
+        const start = { x: o.x, y: prevYard };
+        const aimPoint = { x: clamp((o.x + tc.x) * 0.5, 2, 51.3), y: clamp(prevYard + (isPass ? 0.3 : 1.1), 0, 100) };
+        const finishPoint = {
+          x: clamp(aimPoint.x + (isPass ? 0 : sign * (offId === "outside_run" ? 4.2 : 1.3)), 2, 51.3),
+          y: clamp(aimPoint.y + (isPass ? -0.9 : 2.2), 0, 100)
+        };
+        return { pos: o.pos, aimTarget, start, aimPoint, finishPoint };
+      });
+
+      const fbTarget = isPass ? "NT" : (sign < 0 ? "OLB1" : sign > 0 ? "OLB2" : "MLB");
+      const fbStart = { x: CENTER_X, y: prevYard - 3.6 };
+      const fbAim = { x: clamp(CENTER_X + sign * (offId === "outside_run" ? 8.5 : 1.4), 4, 49.3), y: clamp(prevYard + (isPass ? -1.4 : 2.4), 0, 100) };
+      const fbFinish = { x: clamp(fbAim.x + sign * (isPass ? 0 : (offId === "outside_run" ? 5.2 : 1.8)), 4, 49.3), y: clamp(fbAim.y + (isPass ? -0.7 : 1.8), 0, 100) };
+      blockerEngagements.push({ pos: "FB", aimTarget: fbTarget, start: fbStart, aimPoint: fbAim, finishPoint: fbFinish });
+
+      const [bMin, bMax] = GAME_CONFIG.baseYards[offId];
+      let isSack = false, isIncomplete = false, isINT = false, isThrowAway = false, gainedYards = 0, intReturnYards = 0;
+      const targetReceiver = isPass ? (offId === "screen" ? "TB" : randomPick(["WR1", "WR2", "TE"])) : "TB";
+      let catchYard = null;
+
+      if (isPass) {
+        const sackChance = defPlay.blitz ? 0.18 : 0.06;
+        const throwAwayChance = defPlay.blitz ? (offId === "long_pass" ? 0.10 : 0.05) : 0.02;
+        const intChance = offId === "long_pass"
+          ? clamp((defId === "zone" ? 0.13 : 0.09) - match.tier * 0.03, 0.03, 0.22)
+          : clamp((defId === "zone" ? 0.06 : 0.04) - match.tier * 0.015, 0.015, 0.12);
+        const incChance = clamp(0.22 - match.tier * 0.05, 0.08, 0.45);
+        const r = Math.random();
+
+        if (r < sackChance) {
+          isSack = true;
+          gainedYards = randInt(-8, -2);
+        } else if (r < sackChance + throwAwayChance) {
+          isThrowAway = true;
+          gainedYards = 0;
+          catchYard = clamp(prevYard + (offId === "long_pass" ? randInt(4, 10) : randInt(0, 3)), 1, 100);
+        } else if (r < sackChance + throwAwayChance + intChance) {
+          isINT = true;
+          const airDepth = offId === "long_pass" ? randInt(15, 26) : offId === "short_pass" ? randInt(5, 11) : randInt(2, 6);
+          catchYard = clamp(prevYard + airDepth, 1, 100);
+          intReturnYards = randInt(0, 14);
+          gainedYards = 0;
+        } else if (r < sackChance + throwAwayChance + intChance + incChance) {
+          isIncomplete = true;
+          gainedYards = 0;
+          const airDepth = offId === "long_pass" ? randInt(15, 28) : offId === "short_pass" ? randInt(4, 9) : randInt(1, 4);
+          catchYard = clamp(prevYard + airDepth, 1, 100);
+        } else {
+          if (offId === "long_pass") {
+            const airDepth = clamp(randInt(bMin, bMax) + Math.round(match.min * 0.4), 14, 100 - prevYard);
+            const yac = match.tier >= 1 ? randInt(0, 6) : 0;
+            gainedYards = Math.min(100 - prevYard, airDepth + yac);
+            catchYard = clamp(prevYard + airDepth, 1, 100);
+          } else {
+            gainedYards = Math.max(1, randInt(bMin + match.min, bMax + match.max));
+            catchYard = clamp(prevYard + Math.min(gainedYards, offId === "short_pass" ? randInt(4, 8) : randInt(1, 4)), 1, 100);
+          }
+        }
+      } else {
+        gainedYards = randInt(bMin + match.min, bMax + match.max);
+      }
+
+      let newYard = prevYard + gainedYards;
+      let isTD = false, isFirstDown = false, statusLabel = `${gainedYards >= 0 ? "+" : ""}${gainedYards} yd`;
+      let nextDown = down, nextFirstDown = firstDownYard, driveEnded = false;
+
+      if (isINT) {
+        newYard = clamp((catchYard ?? prevYard) - intReturnYards, 0, 100);
+        statusLabel = `INTERCEPTION! (+${intReturnYards}yd RTN)`;
+        driveEnded = true;
+      } else if (isThrowAway) {
+        statusLabel = "THROW AWAY (0 yd)";
+        if (down >= GAME_CONFIG.drive.maxDowns) { statusLabel = "TURNOVER ON DOWNS"; driveEnded = true; }
+        else nextDown = down + 1;
+      } else if (newYard >= 100) { gainedYards = 100 - prevYard; newYard = 100; isTD = true; statusLabel = "TOUCHDOWN!"; driveEnded = true; }
+      else if (newYard <= 0) { gainedYards = -prevYard; newYard = 0; statusLabel = "SAFETY"; driveEnded = true; }
+      else if (newYard >= firstDownYard) { isFirstDown = true; nextDown = 1; nextFirstDown = Math.min(100, newYard + GAME_CONFIG.drive.yardsToFirstDown); statusLabel = "1st DOWN!"; }
+      else if (down >= GAME_CONFIG.drive.maxDowns) { statusLabel = "TURNOVER ON DOWNS"; driveEnded = true; }
+      else { nextDown = down + 1; }
+
+      const awaySideX = Math.random() < 0.5 ? 1.2 : 52.1;
+      const spotX = isThrowAway ? awaySideX
+        : isSack ? clamp(CENTER_X + sign * 1.5, 16, 37)
+        : offId === "outside_run" ? clamp(CENTER_X + sign * randInt(19, 24), 2.5, 50.8)
+        : (offId === "inside_run" || offId === "draw") ? clamp(CENTER_X + sign * randInt(2, 5), 18, 35)
+        : targetReceiver === "WR1" ? clamp(randInt(5, 14), 4, 20)
+        : targetReceiver === "WR2" ? clamp(randInt(39, 48), 33, 50)
+        : clamp(CENTER_X + (sign || 1) * randInt(5, 10), 12, 41);
+      const spotY = (isIncomplete || isINT || isThrowAway) && catchYard !== null
+        ? catchYard
+        : (!isPass && gainedYards < 0)
+          ? clamp(Math.min(prevYard - 0.5, newYard), 0, 100)
+          : clamp(newYard, 0, 100);
+
+      const rushers = Object.keys(defRoles).filter(p => defRoles[p] === "pass_rush" || defRoles[p] === "blitz");
+      const coveragePool = Object.keys(defRoles).filter(p => defRoles[p] === "man_cover" || defRoles[p] === "under_zone" || defRoles[p] === "deep_zone");
+      let tacklerUnit = "MLB";
+
+      if (isThrowAway) tacklerUnit = "OUT";
+      else if (isSack) {
+        const blitzers = rushers.filter(p => defRoles[p] === "blitz");
+        tacklerUnit = (defPlay.blitz && blitzers.length && Math.random() < 0.6) ? randomPick(blitzers) : randomPick(rushers);
+      } else if (isINT) {
+        const deepPool = coveragePool.filter(p => defRoles[p] === "deep_zone" || p === "CB1" || p === "CB2");
+        tacklerUnit = randomPick(deepPool.length ? deepPool : coveragePool);
+      } else if (isIncomplete) {
+        const manMatch = assign.manAssignments.find(a => a.off === targetReceiver);
+        if (manMatch && Math.random() < 0.7) tacklerUnit = manMatch.def;
+        else {
+          const passDepth = (catchYard !== null ? catchYard : spotY) - prevYard;
+          const isShortOrScreen = offId === "screen" || passDepth <= 8;
+          const eligiblePool = isShortOrScreen
+            ? coveragePool.filter(p => defRoles[p] !== "deep_zone")
+            : coveragePool.slice();
+          const pool = eligiblePool.length ? eligiblePool : coveragePool.slice();
+          pool.sort((a, b) => Math.hypot(defBaseCoords[a].x - spotX, defBaseCoords[a].y - spotY) - Math.hypot(defBaseCoords[b].x - spotX, defBaseCoords[b].y - spotY));
+          tacklerUnit = pool[0] || "CB1";
+        }
+      } else if (gainedYards < 0) {
+        const tflPool = rushers.filter(p => offId === "outside_run" ? (sign < 0 ? p !== "DE2" : p !== "DE1") : true);
+        tacklerUnit = randomPick(tflPool.length ? tflPool : rushers);
+      } else if (!isPass) {
+        const sideFiltered = Object.keys(defRoles).filter(p => {
+          if (defRoles[p] === "pass_rush") return false;
+          const c = defBaseCoords[p];
+          if (sign < 0 && c.x > CENTER_X + 6.0 && p !== "MLB") return false;
+          if (sign > 0 && c.x < CENTER_X - 6.0 && p !== "MLB") return false;
+          if (spotY - prevYard < 6 && (p === "FS" || p === "SS")) return false;
+          return true;
+        });
+        const pool = sideFiltered.length ? sideFiltered : ["MLB", "OLB1", "OLB2"];
+        pool.sort((a, b) => Math.hypot(defBaseCoords[a].x - spotX, defBaseCoords[a].y - spotY) - Math.hypot(defBaseCoords[b].x - spotX, defBaseCoords[b].y - spotY));
+        tacklerUnit = pool[0];
+      } else {
+        const manMatch = assign.manAssignments.find(a => a.off === targetReceiver);
+        if (manMatch && Math.random() < 0.65) tacklerUnit = manMatch.def;
+        else {
+          const isShortOrScreen = offId === "screen" || (spotY - prevYard) <= 8;
+          const eligiblePool = isShortOrScreen
+            ? coveragePool.filter(p => defRoles[p] !== "deep_zone")
+            : coveragePool.slice();
+          const pool = eligiblePool.length ? eligiblePool : coveragePool.slice();
+          pool.sort((a, b) => Math.hypot(defBaseCoords[a].x - spotX, defBaseCoords[a].y - spotY) - Math.hypot(defBaseCoords[b].x - spotX, defBaseCoords[b].y - spotY));
+          tacklerUnit = pool[0] || "CB1";
+        }
+      }
+
+      const ballCarrierPath = isThrowAway
+        ? [{ x: CENTER_X, y: prevYard - 1.4 }, { x: clamp(CENTER_X + (spotX < CENTER_X ? -8 : 8), 2, 51), y: prevYard + 1.5 }, { x: spotX, y: spotY }]
+        : isINT
+          ? [{ x: defBaseCoords[tacklerUnit].x, y: defBaseCoords[tacklerUnit].y }, { x: spotX, y: spotY }, { x: clamp(spotX - sign * 3.5, 4, 49.3), y: newYard }]
+          : isPass && !isSack
+            ? (offId === "short_pass"
+                ? [
+                    { x: CENTER_X, y: prevYard - 1.4 },
+                    { x: spotX, y: catchYard ?? spotY },
+                    ...(isIncomplete || (catchYard ?? spotY) === newYard ? [] : [{ x: spotX, y: newYard }])
+                  ]
+                : [{ x: CENTER_X, y: prevYard - 1.4 }, { x: spotX, y: catchYard ?? spotY }, ...(isIncomplete ? [] : [{ x: spotX, y: newYard }])])
+            : gainedYards < 0
+              ? (offId === "outside_run"
+                  ? [
+                      { x: CENTER_X, y: prevYard - 5.2 },
+                      { x: clamp(CENTER_X + sign * 8.5, 4.0, 49.3), y: clamp(prevYard - 2.6, 0, 100) },
+                      { x: spotX, y: Math.min(prevYard - 0.5, newYard) }
+                    ]
+                  : [
+                      { x: CENTER_X, y: prevYard - 5.2 },
+                      { x: clamp(CENTER_X + sign * 2.0, 8, 45.3), y: clamp(prevYard - 2.2, 0, 100) },
+                      { x: spotX, y: Math.min(prevYard - 0.5, newYard) }
+                    ])
+            : gainedYards === 0
+              ? (offId === "outside_run"
+                  ? [
+                      { x: CENTER_X, y: prevYard - 5.2 },
+                      { x: clamp(CENTER_X + sign * 10.5, 3.5, 49.8), y: clamp(prevYard - 0.6, 0, 100) },
+                      { x: spotX, y: prevYard }
+                    ]
+                  : [
+                      { x: CENTER_X, y: prevYard - 5.2 },
+                      { x: clamp(CENTER_X + sign * 2.2, 8, 45.3), y: clamp(prevYard - 0.4, 0, 100) },
+                      { x: spotX, y: prevYard }
+                    ])
+            : offId === "outside_run"
+              ? [
+                  { x: CENTER_X, y: prevYard - 5.2 },
+                  { x: clamp(CENTER_X + sign * 11.5, 3.0, 50.3), y: clamp(Math.min(newYard, prevYard + 1.6), 0, 100) },
+                  { x: clamp(CENTER_X + sign * 18.5, 2.5, 50.8), y: clamp(Math.min(newYard, prevYard + 3.2), 0, 100) },
+                  { x: spotX, y: newYard }
+                ]
+              : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.5, 8, 45.3), y: clamp(Math.min(newYard, prevYard + 1.2), 0, 100) }, { x: spotX, y: newYard }];
+
+      const buildReceiverPath = (pos, startX, startY, isTarget, endX, endY) => {
+        if (!isPass) {
+          // Run play: WR1/WR2/TE run stalk/crack blocks downfield or to the edge
+          const blockTargetX = pos === "WR1" ? clamp(startX + 4.5, 4, 49.3)
+            : pos === "WR2" ? clamp(startX - 4.5, 4, 49.3)
+            : clamp(startX + (sign || 1) * 2.4, 4, 49.3);
+          const blockTargetY = clamp(prevYard + (pos === "TE" ? 2.6 : 5.2), 0, 100);
+          return {
+            mode: "block",
+            points: [
+              { x: startX, y: startY },
+              { x: (startX + blockTargetX) * 0.5, y: (startY + blockTargetY) * 0.5 },
+              { x: blockTargetX, y: blockTargetY }
+            ],
+            endX: blockTargetX,
+            endY: blockTargetY
+          };
+        }
+        // Pass play: distinct route shapes per receiver
+        if (isTarget) {
+          const catchY = catchYard ?? endY;
+          if (offId === "short_pass") {
+            const breakY = clamp(Math.min(catchY, prevYard + 4.5), prevYard + 1.0, catchY);
+            const pts = [
+              { x: startX, y: startY },
+              { x: startX + (pos === "WR1" ? 1.0 : pos === "WR2" ? -1.0 : 0.4), y: breakY },
+              { x: endX, y: catchY }
+            ];
+            if (!isIncomplete && !isINT && !isThrowAway && endY !== catchY) {
+              pts.push({ x: endX, y: endY });
+            }
+            return {
+              mode: "route",
+              points: pts,
+              endX,
+              endY: (isIncomplete || isINT || isThrowAway) ? catchY : endY
+            };
+          }
+          const breakY = offId === "long_pass"
+            ? clamp(prevYard + Math.max(12, catchY - prevYard - 3), 0, 100)
+            : clamp(prevYard + 1.5, 0, 100);
+          return {
+            mode: "route",
+            points: [
+              { x: startX, y: startY },
+              { x: startX + (pos === "WR1" ? 1.0 : pos === "WR2" ? -1.0 : 0.4), y: breakY },
+              { x: endX, y: endY }
+            ],
+            endX,
+            endY
+          };
+        }
+        if (pos === "WR1") {
+          const p1 = { x: 6.8, y: clamp(prevYard + 7.5, 0, 100) };
+          const p2 = { x: offId === "long_pass" ? 13.5 : 15.0, y: clamp(prevYard + (offId === "long_pass" ? 17.5 : 8.5), 0, 100) };
+          return { mode: "route", points: [{ x: startX, y: startY }, p1, p2], endX: p2.x, endY: p2.y };
+        }
+        if (pos === "WR2") {
+          const p1 = { x: 46.5, y: clamp(prevYard + 7.5, 0, 100) };
+          const p2 = { x: offId === "long_pass" ? 39.8 : 38.3, y: clamp(prevYard + (offId === "long_pass" ? 17.5 : 8.5), 0, 100) };
+          return { mode: "route", points: [{ x: startX, y: startY }, p1, p2], endX: p2.x, endY: p2.y };
+        }
+        // TE
+        const p1 = { x: CENTER_X + 6.4, y: clamp(prevYard + 5.2, 0, 100) };
+        const p2 = { x: CENTER_X + 2.2, y: clamp(prevYard + (offId === "long_pass" ? 13.5 : 6.8), 0, 100) };
+        return { mode: "route", points: [{ x: startX, y: startY }, p1, p2], endX: p2.x, endY: p2.y };
+      };
+
+      const tePath = buildReceiverPath("TE", CENTER_X + 5.4, prevYard, targetReceiver === "TE", spotX, spotY);
+      const wr1Path = buildReceiverPath("WR1", 6.0, prevYard - 0.5, targetReceiver === "WR1", spotX, spotY);
+      const wr2Path = buildReceiverPath("WR2", 47.3, prevYard - 0.5, targetReceiver === "WR2", spotX, spotY);
+
+      const receiverRoutes = [
+        { pos: "WR1", ...wr1Path, isTarget: isPass && targetReceiver === "WR1" },
+        { pos: "WR2", ...wr2Path, isTarget: isPass && targetReceiver === "WR2" },
+        { pos: "TE",  ...tePath,  isTarget: isPass && targetReceiver === "TE" }
+      ];
+
+      const offense = [
+        ...blockerEngagements.map(b => ({ pos: b.pos, x: b.start.x, y: b.start.y, endX: b.finishPoint.x, endY: b.finishPoint.y, isBlocker: true })),
+        { pos: "QB", x: CENTER_X, y: prevYard - 1.4, endX: isSack ? spotX : CENTER_X, endY: isSack ? spotY : prevYard - 3.2 },
+        { pos: "TB", x: CENTER_X, y: prevYard - 5.2, endX: !isPass ? spotX : CENTER_X + sign * 2.0, endY: !isPass ? spotY : prevYard - 1.2 },
+        { pos: "TE",  x: CENTER_X + 5.4, y: prevYard,       endX: tePath.endX,  endY: tePath.endY,  mode: tePath.mode },
+        { pos: "WR1", x: 6.0,            y: prevYard - 0.5, endX: wr1Path.endX, endY: wr1Path.endY, mode: wr1Path.mode },
+        { pos: "WR2", x: 47.3,           y: prevYard - 0.5, endX: wr2Path.endX, endY: wr2Path.endY, mode: wr2Path.mode }
+      ];
+
+      const offCoordMap = Object.fromEntries(offense.map(p => [p.pos, p]));
+      // Dynamic nearest-defender pass coverage simulation for WR1, WR2, TE
+      // Prefer same-side / near-side defenders (e.g., TE on right -> OLB2/SS/CB2 rather than far-side OLB1)
+      const coverageCandidates = Object.keys(defBaseCoords).filter(p => !["DE1","DT1","NT","DE2"].includes(p) && !assign.blitzers.includes(p));
+      const usedDef = new Set();
+      const simulatedCoverage = [];
+      if (isPass) {
+        const orderedRoutes = [...receiverRoutes].sort((a, b) => {
+          if (a.pos === "TE") return -1;
+          if (b.pos === "TE") return 1;
+          return 0;
+        });
+        for (const r of orderedRoutes) {
+          const rStart = offCoordMap[r.pos] || { x: r.endX, y: prevYard };
+          const rSide = rStart.x < CENTER_X - 1 ? -1 : rStart.x > CENTER_X + 1 ? 1 : 0;
+          let bestDef = null;
+          let bestScore = Infinity;
+          let bestDist = Infinity;
+          for (const dPos of coverageCandidates) {
+            if (usedDef.has(dPos)) continue;
+            const dc = defBaseCoords[dPos];
+            const distToEnd = Math.hypot(dc.x - r.endX, dc.y - r.endY);
+            const distToStart = Math.hypot(dc.x - rStart.x, dc.y - rStart.y);
+            const dSide = dc.x < CENTER_X - 1 ? -1 : dc.x > CENTER_X + 1 ? 1 : 0;
+            const crossSidePenalty = (rSide !== 0 && dSide !== 0 && rSide !== dSide) ? 18 : 0;
+            const teLbBonus = (r.pos === "TE" && (dPos === "OLB2" || dPos === "SS" || dPos === "MLB")) ? -5 : 0;
+            const score = distToEnd * 0.65 + distToStart * 0.35 + crossSidePenalty + teLbBonus;
+            if (score < bestScore) {
+              bestScore = score;
+              bestDist = distToEnd;
+              bestDef = dPos;
+            }
+          }
+          if (bestDef) {
+            usedDef.add(bestDef);
+            const dc = defBaseCoords[bestDef];
+            const covEndX = (dc.x + r.endX) * 0.5;
+            const covEndY = (dc.y + r.endY) * 0.5;
+            simulatedCoverage.push({
+              def: bestDef,
+              off: r.pos,
+              x1: dc.x,
+              y1: dc.y,
+              x2: covEndX,
+              y2: covEndY,
+              targetX: r.endX,
+              targetY: r.endY,
+              dist: Math.round(bestDist * 10) / 10
+            });
+          }
+        }
+      }
+      const manLines = isPass
+        ? simulatedCoverage
+        : assign.manAssignments.map(a => {
+            const dCoord = defBaseCoords[a.def];
+            const oCoord = offCoordMap[a.off] || { x: CENTER_X, y: prevYard + 6, endX: CENTER_X, endY: prevYard + 10 };
+            return {
+              def: a.def,
+              off: a.off,
+              x1: dCoord.x,
+              y1: dCoord.y,
+              x2: oCoord.endX ?? oCoord.x,
+              y2: oCoord.endY ?? clamp(oCoord.y + 4.5, 0, 100)
+            };
+          });
+
+      const defense = Object.keys(defBaseCoords).map(pos => {
+        const c = defBaseCoords[pos];
+        const role = defRoles[pos];
+        const isActor = pos === tacklerUnit;
+        const manAssign = assign.manAssignments.find(a => a.def === pos);
+        const zoneDropMap = {
+          zone: {
+            CB1: { x: 8.8, y: prevYard + 17.0 },
+            FS:  { x: CENTER_X, y: prevYard + 18.0 },
+            CB2: { x: 44.5, y: prevYard + 17.0 },
+            OLB1:{ x: 6.2, y: prevYard + 5.8 },
+            MLB: { x: 18.6, y: prevYard + 8.8 },
+            SS:  { x: 34.7, y: prevYard + 8.8 },
+            OLB2:{ x: 47.1, y: prevYard + 5.8 }
+          },
+          cover2: {
+            FS:  { x: 13.3, y: prevYard + 17.5 },
+            SS:  { x: 40.0, y: prevYard + 17.5 },
+            CB1: { x: 5.8,  y: prevYard + 5.2 },
+            OLB1:{ x: 15.8, y: prevYard + 8.2 },
+            MLB: { x: CENTER_X, y: prevYard + 10.2 },
+            OLB2:{ x: 37.5, y: prevYard + 8.2 },
+            CB2: { x: 47.5, y: prevYard + 5.2 }
+          },
+          zone_blitz: {
+            FS:  { x: 13.3, y: prevYard + 17.5 },
+            SS:  { x: 40.0, y: prevYard + 17.5 },
+            CB1: { x: 8.0, y: prevYard + 6.4 },
+            MLB: { x: CENTER_X, y: prevYard + 7.4 },
+            CB2: { x: 45.3, y: prevYard + 6.4 }
+          }
+        };
+        const zDrop = (zoneDropMap[defId] && zoneDropMap[defId][pos]) || null;
+        return {
+          pos, role, manTarget: manAssign ? manAssign.off : null,
+          startX: c.x, startY: c.y,
+          endX: isActor ? spotX : (role === "blitz" ? CENTER_X + (c.x - CENTER_X) * 0.35 : zDrop ? zDrop.x : c.x + sign * 0.8),
+          endY: isActor ? spotY : (role === "blitz" ? prevYard - 1.2 : zDrop ? zDrop.y : c.y + 1.8),
+          isActor
+        };
+      });
+
+      const zones = buildCoverageZones(defId, prevYard);
+      const fpCfg = GAME_CONFIG.fantasyPoints;
+      const allPosFP = { QB: 0, RB: 0, TE: 0, WR: 0 };
+      if (isINT) allPosFP.QB = fpCfg.intPenalty;
+      else if (isSack) allPosFP.QB = fpCfg.sackPenalty;
+      else if (isThrowAway || isIncomplete) allPosFP.QB = 0;
+      else if (isPass) {
+        allPosFP.QB = round2(Math.max(0, gainedYards) * fpCfg.passYard + (isTD ? fpCfg.passTD : 0) + (isFirstDown ? fpCfg.firstDownBonus * 0.5 : 0));
+        const recPos = targetReceiver === "TE" ? "TE" : targetReceiver === "TB" ? "RB" : "WR";
+        allPosFP[recPos] = round2(Math.max(0, gainedYards) * fpCfg.recYard + (isTD ? fpCfg.rushRecTD : 0) + (isFirstDown ? fpCfg.firstDownBonus : 0));
+      } else {
+        allPosFP.RB = round2(Math.max(0, gainedYards) * fpCfg.rushYard + (isTD ? fpCfg.rushRecTD : 0) + (isFirstDown ? fpCfg.firstDownBonus : 0));
+      }
+
+      return {
+        gainedYards, newYard, isSack, isIncomplete, isINT, isThrowAway, intReturnYards, isTD, isFirstDown, statusLabel,
+        nextDown, nextFirstDown, driveEnded, targetReceiver, tacklerUnit, allPosFP, assignments: assign,
+        tracking: { prevYard, firstDownYard, spotX, spotY, catchYard, dir, defId, ballCarrierPath, blockerEngagements, receiverRoutes, offense, defense, zones, manLines }
+      };
+    }
+
+    function drawEllipseSafe(ctx, cx, cy, rx, ry) {
+      const sx = Math.max(0.05, rx);
+      const sy = Math.max(0.05, ry);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sx, sy);
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.restore();
+    }
+
+    function createTrackingDataUrl(rec, layers = state.diagramLayers) {
+      try {
+        const tr = rec && rec.tracking;
+        if (!tr) return "";
+        const W = 780, H = 450;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return "";
+
+        const padL = 38, padR = 18, padT = 30, padB = 34;
+        const plotW = Math.max(100, W - padL - padR);
+        const plotH = Math.max(100, H - padT - padB);
+
+        const prevYard = Number.isFinite(tr.prevYard) ? tr.prevYard : 25;
+        const newYard = Number.isFinite(tr.newYard) ? tr.newYard : prevYard;
+        const firstDownYard = Number.isFinite(tr.firstDownYard) ? tr.firstDownYard : prevYard + 10;
+        const catchYard = Number.isFinite(tr.catchYard) ? tr.catchYard : prevYard;
+
+        const minY = Math.max(0, Math.min(prevYard - 8, newYard - 6, catchYard - 6));
+        const maxY = Math.min(104, Math.max(prevYard + 26, firstDownYard + 4, newYard + 8, catchYard + 6));
+        const spanY = Math.max(28, maxY - minY);
+
+        const mx = (x) => padL + ((Number(x) || 0) / 53.3) * plotW;
+        const my = (y) => padT + plotH - (((Number(y) || 0) - minY) / spanY) * plotH;
+
+        ctx.fillStyle = "#14532d";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "right";
+        for (let y = Math.ceil(minY / 5) * 5; y <= maxY; y += 5) {
+          if (y < 0 || y > 100) continue;
+          const py = my(y);
+          ctx.strokeStyle = "rgba(255,255,255,0.18)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.fillText(String(y), padL - 6, py + 4);
+        }
+
+        if (maxY >= 100) {
+          const glY = my(100);
+          ctx.fillStyle = "rgba(234,88,12,0.38)";
+          ctx.fillRect(padL, glY - 14, plotW, 14);
+          ctx.fillStyle = "#fed7aa";
+          ctx.textAlign = "right";
+          ctx.fillText("GOAL LINE", W - padR - 6, glY - 3);
+        }
+
+        if (firstDownYard <= maxY && firstDownYard > prevYard) {
+          const fdY = my(firstDownYard);
+          ctx.save();
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 2.5;
+          if (typeof ctx.setLineDash === "function") ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(padL, fdY); ctx.lineTo(W - padR, fdY); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#fef08a";
+          ctx.textAlign = "right";
+          ctx.fillText("1ST", W - padR - 6, fdY - 5);
+        }
+
+        const losY = my(prevYard);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(padL, losY); ctx.lineTo(W - padR, losY); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "right";
+        ctx.fillText("LOS", W - padR - 6, losY + 14);
+
+        const drawTBlock = (x1, y1, x2, y2, color, width = 2.4, dash = [], capLen = 11) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dash.length && typeof ctx.setLineDash === "function") ctx.setLineDash(dash);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          if (typeof ctx.setLineDash === "function") ctx.setLineDash([]);
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const perp = ang + Math.PI / 2;
+          const half = capLen * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(x2 - half * Math.cos(perp), y2 - half * Math.sin(perp));
+          ctx.lineTo(x2 + half * Math.cos(perp), y2 + half * Math.sin(perp));
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawArrow = (x1, y1, x2, y2, color, width = 2.5, dash = []) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = width;
+          if (dash.length && typeof ctx.setLineDash === "function") ctx.setLineDash(dash);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          if (typeof ctx.setLineDash === "function") ctx.setLineDash([]);
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const head = Math.max(8, width * 3.1);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+          ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        if (layers && layers.zones && Array.isArray(tr.zones)) {
+          tr.zones.forEach(z => {
+            const cx = mx(z.x), cy = my(z.y);
+            const rx = Math.max(10, (z.rx / 53.3) * plotW);
+            const ry = Math.max(14, (z.ry / spanY) * plotH);
+            ctx.save();
+            ctx.fillStyle = z.kind === "deep" ? "rgba(16,185,129,0.16)" : "rgba(56,189,248,0.12)";
+            ctx.strokeStyle = z.kind === "deep" ? "#34d399" : "#7dd3fc";
+            ctx.lineWidth = 1.6;
+            if (typeof ctx.setLineDash === "function") ctx.setLineDash([6, 4]);
+            drawEllipseSafe(ctx, cx, cy, rx, ry);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = "#ecfdf5";
+            ctx.textAlign = "center";
+            ctx.fillText(z.label, cx, cy + 4);
+          });
+        }
+
+        if (layers && layers.manLines !== false && Array.isArray(tr.manLines)) {
+          tr.manLines.forEach(m => {
+            const x1 = mx(m.x1), y1 = my(m.y1), x2 = mx(m.x2), y2 = my(m.y2);
+            drawArrow(x1, y1, x2, y2, "#c4b5fd", 2.4, [6, 4]);
+            if (typeof m.targetX === "number" && typeof m.targetY === "number") {
+              drawArrow(x2, y2, mx(m.targetX), my(m.targetY), "rgba(196,181,253,0.65)", 1.5, [3, 3]);
+            }
+            const midX = (x1 + x2) * 0.5, midY = (y1 + y2) * 0.5;
+            ctx.fillStyle = "rgba(30,27,75,0.92)";
+            ctx.fillRect(midX - 42, midY - 10, 84, 17);
+            ctx.strokeStyle = "#a5b4fc";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(midX - 42, midY - 10, 84, 17);
+            ctx.fillStyle = "#eef2ff";
+            ctx.textAlign = "center";
+            ctx.font = "bold 9px sans-serif";
+            const lbl = typeof m.dist === "number" ? `${m.def}→${m.off} (${m.dist}y)` : `${m.def}→${m.off}`;
+            ctx.fillText(lbl, midX, midY + 2);
+            ctx.font = "bold 11px sans-serif";
+          });
+        }
+
+        if (layers && layers.blocks && Array.isArray(tr.blockerEngagements)) {
+          tr.blockerEngagements.forEach(b => {
+            drawTBlock(mx(b.start.x), my(b.start.y), mx(b.finishPoint.x), my(b.finishPoint.y), "#38bdf8", 2.3, [], 10);
+          });
+        }
+
+        if (Array.isArray(tr.receiverRoutes)) {
+          tr.receiverRoutes.forEach(r => {
+            if (!Array.isArray(r.points) || r.points.length < 2) return;
+            const isBlock = r.mode === "block";
+            if (isBlock && !(layers && layers.blocks)) return;
+            const routeColor = isBlock ? "#38bdf8" : (r.isTarget ? "#fde047" : "#60a5fa");
+            const routeWidth = isBlock ? 2.6 : (r.isTarget ? 3.6 : 2.5);
+            const dash = isBlock ? [4, 3] : [];
+            for (let i = 0; i < r.points.length - 1; i++) {
+              const p1 = r.points[i], p2 = r.points[i + 1];
+              const isLast = i === r.points.length - 2;
+              if (isLast) {
+                if (isBlock) {
+                  drawTBlock(mx(p1.x), my(p1.y), mx(p2.x), my(p2.y), routeColor, routeWidth, dash, 12);
+                } else {
+                  drawArrow(mx(p1.x), my(p1.y), mx(p2.x), my(p2.y), routeColor, routeWidth, dash);
+                }
+              } else {
+                ctx.save();
+                ctx.strokeStyle = routeColor;
+                ctx.lineWidth = routeWidth;
+                if (dash.length && typeof ctx.setLineDash === "function") ctx.setLineDash(dash);
+                ctx.beginPath();
+                ctx.moveTo(mx(p1.x), my(p1.y));
+                ctx.lineTo(mx(p2.x), my(p2.y));
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+            const tip = r.points[r.points.length - 1];
+            ctx.fillStyle = "rgba(15,23,42,0.85)";
+            const tag = isBlock ? `${r.pos} BLK` : `${r.pos} RTE`;
+            ctx.fillRect(mx(tip.x) - 26, my(tip.y) - 18, 52, 13);
+            ctx.fillStyle = isBlock ? "#7dd3fc" : "#fef08a";
+            ctx.font = "bold 9px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(tag, mx(tip.x), my(tip.y) - 8);
+            ctx.font = "bold 11px sans-serif";
+          });
+        }
+
+        if (Array.isArray(tr.defense)) {
+          tr.defense.forEach(d => {
+            const sx = mx(d.startX), sy = my(d.startY), ex = mx(d.endX), ey = my(d.endY);
+            const isBlitz = d.role === "blitz";
+            drawArrow(sx, sy, ex, ey, d.isActor ? "#facc15" : isBlitz ? "#fb7185" : "rgba(254,205,211,0.5)", d.isActor ? 3 : isBlitz ? 2.6 : 1.5);
+            ctx.beginPath(); ctx.arc(sx, sy, d.isActor ? 11 : 9, 0, Math.PI * 2);
+            ctx.fillStyle = d.isActor ? "#eab308" : isBlitz ? "#e11d48" : "#881337";
+            ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+            const label = d.manTarget ? `${d.pos}→${d.manTarget}` : (d.isActor ? `${d.pos}★` : isBlitz ? `${d.pos}⚡` : d.pos);
+            ctx.fillText(label, sx, sy - 13);
+          });
+        }
+
+        if (Array.isArray(tr.offense)) {
+          tr.offense.forEach(p => {
+            const sx = mx(p.x), sy = my(p.y);
+            ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#0284c7"; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = "#fff"; ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+            ctx.fillText(p.pos, sx, sy + 3.5);
+          });
+        }
+
+        const path = Array.isArray(tr.ballCarrierPath) ? tr.ballCarrierPath : [];
+        if (path.length >= 2) {
+          const color = rec.isINT ? "#c084fc" : rec.isThrowAway ? "#e2e8f0" : "#fb923c";
+          const dash = rec.isThrowAway ? [8, 6] : [];
+          for (let i = 0; i < path.length - 1; i++) {
+            const p1 = path[i], p2 = path[i + 1];
+            drawArrow(mx(p1.x), my(p1.y), mx(p2.x), my(p2.y), "rgba(7,13,25,0.85)", 8.5, dash);
+            drawArrow(mx(p1.x), my(p1.y), mx(p2.x), my(p2.y), color, 5, dash);
+          }
+        }
+
+        const spotX = Number.isFinite(tr.spotX) ? tr.spotX : CENTER_X;
+        const spotY = Number.isFinite(tr.spotY) ? tr.spotY : newYard;
+        const lastPt = path.length ? path[path.length - 1] : { x: spotX, y: spotY };
+        const endX = mx(rec.isINT ? lastPt.x : spotX);
+        const endY = my(rec.isINT ? newYard : spotY);
+        ctx.beginPath(); ctx.arc(endX, endY, 9, 0, Math.PI * 2);
+        ctx.fillStyle = rec.isINT ? "#c084fc" : rec.isThrowAway ? "#e2e8f0" : rec.isTD ? "#4ade80" : "#facc15";
+        ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#070d19"; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+        ctx.fillText(rec.isThrowAway ? "OUT" : rec.isTD ? "TD" : "END", endX, endY + 22);
+
+        const defLabel = tr.defId === "zone_blitz" ? "Z-BLITZ (COVER 2: DL4+LB2 / D2+U3)"
+          : tr.defId === "cover2" ? "ZONE (COVER 2: D2+U5)"
+          : tr.defId === "man_blitz" ? "M-BLITZ (DL4+LB2 / D2+M3)"
+          : tr.defId === "man" ? "MAN (CB1→WR1, CB2→WR2, OLB2→TE, MLB→TB, OLB1→FB)"
+          : "ZONE (COVER 3: D3+U4)";
+
+        ctx.fillStyle = "rgba(7,13,25,0.90)";
+        ctx.fillRect(0, 0, W, 24);
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "left";
+        ctx.fillText(`#${rec.num} ${rec.statusLabel} | ${rec.yards >= 0 ? "+" : ""}${rec.yards} yd | ${defLabel}`, 12, 16);
+
+        const url = canvas.toDataURL("image/png");
+        return url && url.startsWith("data:image/png") && url.length > 120 ? url : "";
+      } catch (err) {
+        console.error("createTrackingDataUrl failed:", err);
+        return "";
+      }
+    }
+
+    function renderAssignmentSummaryHtml(rec) {
+      const a = rec.assignments || buildDefenseAssignments(rec.defId);
+      const tags = [];
+      if (a.blitzers && a.blitzers.length) {
+        tags.push(`<span class="cov-tag cov-blitz">BLITZ (DL4 + ${a.blitzers.join(", ")})</span>`);
+      }
+      if (a.manAssignments && a.manAssignments.length) {
+        a.manAssignments.forEach(m => {
+          tags.push(`<span class="cov-tag cov-man">MAN: ${m.def} → ${m.off}</span>`);
+        });
+      }
+      if (a.deepZone && a.deepZone.length) {
+        tags.push(`<span class="cov-tag cov-deep">DEEP ZONE (2): ${a.deepZone.join(", ")}</span>`);
+      }
+      if (a.underZone && a.underZone.length) {
+        tags.push(`<span class="cov-tag cov-under">UNDER ZONE (${a.underZone.length}): ${a.underZone.join(", ")}</span>`);
+      }
+      const modeTitle = rec.defId === "man" ? "マンツーマン割り当て"
+        : rec.defId === "cover2" ? "ゾーンカバー陣形（Cover 2: Deep2・Under5）"
+        : rec.defId === "zone_blitz" ? "ゾーンブリッツ陣形（Cover 2 Blitz: DL4 + LB2ブリッツ / Deep2・Under3）"
+        : rec.defId === "man_blitz" ? "マンツーマンブリッツ陣形（DL4 + LB2ブリッツ / 5人: Deep2・Man3）"
+        : "ゾーンカバー陣形（Cover 3: Deep3・Under4）";
+      return `
+        <div class="coverage-box">
+          <div class="coverage-box-title"><span>${modeTitle}</span><span>担当: ${rec.tacklerUnit}</span></div>
+          <div class="coverage-tags">${tags.join("")}</div>
+        </div>
+      `;
+    }
+
+    function buildPlayNarrative(rec) {
+      const off = getOffPlay(rec.offId), def = getDefPlay(rec.defId);
+      const a = rec.assignments || buildDefenseAssignments(rec.defId);
+      const manText = a.manAssignments && a.manAssignments.length
+        ? `マンカバー: ${a.manAssignments.map(m => `${m.def}→${m.off}`).join(", ")}。`
+        : "";
+      const blitzText = a.blitzers && a.blitzers.length
+        ? `DL4＋${a.blitzers.join("/")}の2LBがブリッツ。`
+        : "";
+      const steps = [
+        `スナップ後、OFF「${off.label}」vs DEF「${def.label}」。${blitzText}${manText}`,
+        off.type === "pass"
+          ? (rec.isThrowAway ? `QBがプレッシャーを逃れてサイドライン外へボールを投げ捨て（0 yd・サック/INT回避）。`
+            : rec.isINT ? `${rec.targetReceiver} へ狙ったパスを ${rec.tacklerUnit} がインターセプト（+${rec.intReturnYards} ydリターン／ターンオーバー）。`
+            : rec.isSack ? `パスプロテクションが崩れ、${rec.tacklerUnit} にQBサック（${rec.yards} yd）。`
+            : rec.isIncomplete ? `${rec.targetReceiver} へ深さ ${Math.max(1, (rec.tracking.catchYard || rec.prevYard) - rec.prevYard)} ydのパスは ${rec.tacklerUnit} にカット／不完全（0 yd）。`
+            : `${rec.targetReceiver} へパス成功し、${rec.tacklerUnit} のタックルまで ${rec.yards >= 0 ? "+" : ""}${rec.yards} yd。`)
+          : `${rec.tracking.dir === "left" ? "左" : "右"}方向へ展開し、${rec.tacklerUnit} のタックルで ${rec.yards >= 0 ? "+" : ""}${rec.yards} yd。`,
+        `結果: ${rec.statusLabel}（次: ${rec.nextDownText}）`
+      ];
+      return { summary: steps[1], steps };
+    }
+
+    function executePlay(offId, defId) {
+      if (state.driveEnded || state.playLock) return;
+      state.playLock = true;
+      document.querySelectorAll("#play-grid .play-btn").forEach(b => b.classList.add("locked"));
+      try {
+      if (defId === "zone") {
+        defId = Math.random() < 0.5 ? "cover2" : "zone";
+      }
+      const isUserOff = state.currentDrive === "user";
+      const match = getPerspectiveMatchup(offId, defId, isUserOff);
+      const prevYard = state.ballYard, prevDown = state.down, prevFirstDown = state.firstDownYard, toGo = Math.max(1, prevFirstDown - prevYard);
+      const sim = simulatePlayPhysics({ offId, defId, prevYard, firstDownYard: prevFirstDown, down: prevDown, match });
+      sim.tracking.firstDownYard = prevFirstDown;
+
+      state.ballYard = sim.newYard; state.down = sim.nextDown; state.firstDownYard = sim.nextFirstDown; state.driveEnded = sim.driveEnded;
+      const picks = isUserOff ? state.userPicks : state.oppPicks;
+      const fpDelta = round2(picks.reduce((s, p) => s + (sim.allPosFP[p] || 0), 0));
+      if (isUserOff) state.userTotalFP = round2(state.userTotalFP + fpDelta);
+      else state.oppTotalFP = round2(state.oppTotalFP + fpDelta);
+
+      const rec = {
+        num: (isUserOff ? state.userDriveLogs.length : state.oppDriveLogs.length) + 1,
+        isUserOff, offId, defId,
+        downText: `${prevDown}${prevDown === 1 ? "st" : prevDown === 2 ? "nd" : prevDown === 3 ? "rd" : "th"} & ${toGo}`,
+        nextDownText: state.driveEnded ? sim.statusLabel : `${state.down}th & ${Math.max(1, state.firstDownYard - sim.newYard)}`,
+        prevYard, newYard: sim.newYard, yards: sim.gainedYards,
+        isSack: sim.isSack, isIncomplete: sim.isIncomplete, isINT: sim.isINT, isThrowAway: sim.isThrowAway,
+        intReturnYards: sim.intReturnYards, isTD: sim.isTD, isFirstDown: sim.isFirstDown,
+        targetReceiver: sim.targetReceiver, tacklerUnit: sim.tacklerUnit,
+        allPosFP: sim.allPosFP, match, fpDelta, statusLabel: sim.statusLabel,
+        assignments: sim.assignments, tracking: sim.tracking,
+        diagramUrl: ""
+      };
+      rec.narrative = buildPlayNarrative(rec);
+      rec.diagramUrl = createTrackingDataUrl(rec, state.diagramLayers);
+      if (isUserOff) state.userDriveLogs.push(rec); else state.oppDriveLogs.push(rec);
+
+      renderLatestResult(rec); renderPlayLog(); updateScoreboardAndField(); openPlayPopupWithDiagram(rec);
+
+      if (state.driveEnded) {
+        $("play-grid").style.display = "none";
+        $("drive-end-box").classList.add("active");
+        $("drive-end-title").textContent = sim.statusLabel;
+        const needSecond = (state.starterSide === "user" && state.currentDrive === "user") || (state.starterSide === "opp" && state.currentDrive === "opp");
+        $("drive-end-desc").textContent = needSecond ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
+        $("btn-next-drive").textContent = needSecond ? "攻守交代して次へ" : "結果比較を見る";
+      }
+      } catch (err) {
+        console.error("executePlay error:", err);
+        alert("プレー処理中にエラーが発生しました: " + (err && err.message ? err.message : err));
+      } finally {
+        state.playLock = false;
+        document.querySelectorAll("#play-grid .play-btn").forEach(b => b.classList.remove("locked"));
+      }
+    }
+
+    function renderPopupContent(rec, targetBodyId) {
+      if (!rec.diagramUrl) rec.diagramUrl = createTrackingDataUrl(rec, state.diagramLayers);
+      const meta = getOutcomeMeta(rec);
+      const tacklerText = rec.isThrowAway ? "判定: THROW AWAY (投げ捨て)"
+        : rec.isINT ? `INT担当: ${rec.tacklerUnit} (+${rec.intReturnYards}yd RTN)`
+        : rec.isSack ? `サック担当: ${rec.tacklerUnit}`
+        : rec.isIncomplete ? `カット/守備: ${rec.tacklerUnit}`
+        : `タックル: ${rec.tacklerUnit}`;
+      const pillCls = rec.isThrowAway ? "away-pill" : rec.isINT ? "int-pill" : rec.isSack ? "sack-pill" : "tackle-pill";
+      const imgBlock = rec.diagramUrl
+        ? `<img class="diagram-field-img" src="${rec.diagramUrl}" alt="プレー結果トラッキング画像" />`
+        : `<div class="diagram-fallback">トラッキング画像を生成できませんでした（${rec.statusLabel} / ${rec.yards >= 0 ? "+" : ""}${rec.yards} yd）</div>`;
+
+      $(targetBodyId).innerHTML = `
+        <div class="result-matchup-row">${renderOffChip(rec.offId)} <span>VS</span> ${renderDefChip(rec.defId)} </div>
+        <div class="outcome-hero ${meta.cls}">
+          
+          <div>
+            <div class="outcome-verdict">${meta.title}</div>
+            <div class="outcome-sub">${meta.sub} ・ ${formatYardSpot(rec.prevYard)} → ${formatYardSpot(rec.newYard)}</div>
+          </div>
+          <div class="outcome-stat">
+            <strong>${rec.fpDelta >= 0 ? "+" : ""}${rec.fpDelta.toFixed(2)} FP</strong>
+            <span>次: ${rec.nextDownText}</span>
+          </div>
+        </div>
+        ${renderAssignmentSummaryHtml(rec)}
+        <div class="diagram-meta-strip">
+          <span class="meta-pill ${pillCls}">${tacklerText}</span>
+          <span class="meta-pill">獲得: ${rec.yards > 0 ? "+" : ""}${rec.yards} yd</span>
+          <span class="meta-pill">ターゲット: ${rec.targetReceiver}</span>
+        </div>
+        <div class="diagram-toolbar">
+          <span style="font-size:11px;font-weight:800;color:#cbd5e1;">トラッキング画像（PNG）</span>
+          <div class="diagram-toggle-group">
+            <button type="button" class="diagram-toggle-btn ${state.diagramLayers.manLines ? "active" : ""}" data-layer="manLines">マンカバー線</button>
+            <button type="button" class="diagram-toggle-btn ${state.diagramLayers.zones ? "active" : ""}" data-layer="zones">ゾーン円</button>
+            <button type="button" class="diagram-toggle-btn ${state.diagramLayers.blocks ? "active" : ""}" data-layer="blocks">ブロック線</button>
+          </div>
+        </div>
+        <div class="diagram-field-wrap">${imgBlock}</div>
+        <div class="diagram-legend">
+          <span class="legend-item"><i class="legend-line" style="background:#a5b4fc;"></i>マンカバー割り当て</span>
+          <span class="legend-item"><i class="legend-line" style="background:#fb7185;"></i>LBブリッツ線</span>
+          <span class="legend-item"><i class="legend-line" style="background:#fb923c;"></i>ボールキャリア線</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#34d399;"></i>Deep Zone</span>
+        </div>
+        <div class="popup-story-box"><strong>プレー経過</strong><ul class="popup-story-list">${rec.narrative.steps.map(s => `<li>${s}</li>`).join("")}</ul></div>
+      `;
+      $(targetBodyId).querySelectorAll(".diagram-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.diagramLayers[btn.dataset.layer] = !state.diagramLayers[btn.dataset.layer];
+          rec.diagramUrl = createTrackingDataUrl(rec, state.diagramLayers);
+          renderPopupContent(rec, targetBodyId);
+          renderPlayLog();
+        });
+      });
+    }
+
+    function openPlayPopupWithDiagram(rec) {
+      $("popup-result-title").textContent = `#${rec.num} [${rec.downText}] ${rec.statusLabel}`;
+      renderPopupContent(rec, "popup-result-body");
+      $("btn-popup-next").textContent = state.driveEnded ? "ドライブ終了画面へ" : "次のプレーへ";
+      $("modal-play-result").classList.add("open");
+    }
+
+    function openDiagramFromLog(rec) {
+      $("diagram-modal-title").textContent = `#${rec.num} [${rec.downText}] ${rec.statusLabel}（${rec.tacklerUnit}）`;
+      renderPopupContent(rec, "diagram-modal-body");
+      $("modal-diagram").classList.add("open");
+    }
+
+    function renderLatestResult(rec) {
+      $("result-play-tag").textContent = `#${rec.num} / ${rec.downText}`;
+      const ydCls = rec.isINT ? "int" : rec.isThrowAway ? "zero" : rec.yards > 0 ? "pos" : rec.yards < 0 ? "neg" : "zero";
+      const tacklerText = rec.isThrowAway ? "THROW AWAY" : rec.isINT ? `INT: ${rec.tacklerUnit}` : rec.isSack ? `サック: ${rec.tacklerUnit}` : rec.isIncomplete ? `カット: ${rec.tacklerUnit}` : `タックル: ${rec.tacklerUnit}`;
+      $("result-body").innerHTML = `
+        <div class="result-content">
+          <div class="result-matchup-row">${renderOffChip(rec.offId)}${renderDefChip(rec.defId)}</div>
+          <div class="result-main-row">
+            <div class="yards-big ${ydCls}">${rec.isINT ? "INT" : rec.isThrowAway ? "AWAY" : `${rec.yards > 0 ? "+" : ""}${rec.yards}`}<span class="yards-unit">${(rec.isINT || rec.isThrowAway) ? "" : "yd"}</span></div>
+            <span class="result-fp-badge">${rec.isUserOff ? `${rec.fpDelta >= 0 ? "+" : ""}${rec.fpDelta.toFixed(2)} FP` : "相手FP非公開"}</span>
+          </div>
+          <div class="result-summary"><strong>${rec.statusLabel}</strong> — ${rec.narrative.summary} (${tacklerText})</div>
+        </div>
+      `;
+    }
+
+    function renderPlayLog() {
+      const logs = [...state.userDriveLogs, ...state.oppDriveLogs];
       $("log-count").textContent = `${logs.length} プレー`;
       $("tab-p2-log").textContent = `ログ (${logs.length})`;
-      $("log-scroll").innerHTML = [...logs].reverse().map(r => `<div class="log-item"><div class="log-item-top"><span>#${r.num} [${r.downText}] ${getOff(r.offId).label} VS ${getDef(r.defId).label}</span><span class="log-yards ${r.yards > 0 ? "pos" : r.yards < 0 ? "neg" : "zero"}">${yardsText(r.yards)}</span></div><div style="font-size:10px;color:var(--text-muted);">${spotText(r.prevYard)} → ${spotText(r.newYard)} / ${r.status}</div></div>`).join("");
+      const container = $("log-scroll");
+      if (!logs.length) { container.innerHTML = `<div class="log-empty">まだプレーがありません</div>`; return; }
+      container.innerHTML = [...logs].reverse().map(rec => {
+        const ydCls = rec.isINT ? "int" : rec.isThrowAway ? "zero" : rec.yards > 0 ? "pos" : rec.yards < 0 ? "neg" : "zero";
+        const tacklerText = rec.isThrowAway ? "AWAY" : rec.isINT ? `INT:${rec.tacklerUnit}` : rec.isSack ? `サック:${rec.tacklerUnit}` : rec.isIncomplete ? `PBU:${rec.tacklerUnit}` : `TKL:${rec.tacklerUnit}`;
+        const ydLabel = rec.isINT ? "INT" : rec.isThrowAway ? "0yd (AWAY)" : `${rec.yards > 0 ? "+" : ""}${rec.yards} yd`;
+        const thumbHtml = rec.diagramUrl
+          ? `<img class="log-thumb" src="${rec.diagramUrl}" alt="ログサムネイル" />`
+          : `<div class="log-thumb-empty">IMG</div>`;
+        return `
+          <div class="log-item" data-id="${rec.num}" data-side="${rec.isUserOff ? "u" : "o"}">
+            ${thumbHtml}
+            <div class="log-item-main">
+              <div class="log-item-top"><span>#${rec.num} [${rec.downText}] ${rec.isUserOff ? "自攻" : "自守"}</span><span class="log-yards ${ydCls}">${ydLabel}</span></div>
+              <div class="log-item-top" style="color:#cbd5e1;"><span>${rec.statusLabel} / ${tacklerText}</span><span class="log-tap-hint">拡大</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      container.querySelectorAll(".log-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const arr = el.dataset.side === "u" ? state.userDriveLogs : state.oppDriveLogs;
+          const rec = arr.find(r => r.num === Number(el.dataset.id));
+          if (rec) openDiagramFromLog(rec);
+        });
+      });
     }
-    const yardsText = (y) => `${y > 0 ? "+" : ""}${y} yd`;
 
-    function openResultPopup(rec) {
-      $("popup-result-title").textContent = `#${rec.num} [${rec.downText}] プレー結果`;
-      $("popup-result-body").innerHTML = `<div style="font-size:14px;font-weight:900;">${getOff(rec.offId).label} VS ${getDef(rec.defId).label} <span class="badge ${rec.cls}">${rec.grade}</span></div><div style="font-size:28px;font-weight:900;margin:8px 0;color:${rec.yards >= 0 ? "#4ade80" : "#fb7185"};">${yardsText(rec.yards)}</div><div>${rec.isSack ? "QBサック！" : rec.status}</div><div style="margin-top:6px;color:var(--accent-yellow);">${rec.isUserOff ? `獲得: ${rec.fpTotal.toFixed(2)} FP` : "相手側のFPは結果画面で公開"}</div>`;
-      $("modal-play-result").classList.add("open");
+    function updateScoreboardAndField() {
+      $("sb-user-fp").textContent = `${state.userTotalFP.toFixed(2)} FP`;
+      $("sb-user-picks").textContent = state.userPicks.join(" / ");
+      $("sb-opp-label").textContent = state.mode === "rtdb" ? "相手 (RTDB)" : "CPU (相手)";
+      $("sb-opp-fp").textContent = "??? FP";
+      const badge = $("sb-drive-badge");
+      badge.textContent = state.currentDrive === "user" ? "あなたの攻撃" : "あなたの守備";
+      badge.className = state.currentDrive === "user" ? "drive-badge off" : "drive-badge def";
+      const toGo = Math.max(0, state.firstDownYard - state.ballYard);
+      const ord = state.down === 1 ? "1st" : state.down === 2 ? "2nd" : state.down === 3 ? "3rd" : "4th";
+      $("sb-down-dist").textContent = state.driveEnded ? "END" : `${ord} & ${state.firstDownYard >= 100 ? "Goal" : toGo}`;
+      $("sb-ball-spot").textContent = formatYardSpot(state.ballYard);
+      $("field-status-text").textContent = state.driveEnded ? "ドライブ終了" : `1st Downまで ${toGo} yd`;
+      $("ball-marker").style.left = `${clamp(state.ballYard, 0, 100)}%`;
+      $("first-down-line").style.left = `${clamp(state.firstDownYard, 0, 100)}%`;
     }
 
     function renderPhase2Controls() {
       const grid = $("play-grid");
-      const isOff = state.currentDrive === "user";
-      if (isOff) {
-        $("playcall-title").textContent = "オフェンスプレーを選択";
+      grid.style.display = "grid";
+      $("drive-end-box").classList.remove("active");
+      if (state.currentDrive === "user") {
+        $("playcall-title").textContent = "オフェンスプレーを選択（Setback）";
         grid.classList.remove("def-grid");
-        grid.innerHTML = OFFENSE_PLAYS.map(p => `<button class="play-btn" data-play="${p.id}" type="button"><span class="play-btn-tag ${p.type === "run" ? "tag-run" : "tag-pass"}">${p.tag}</span><span class="play-btn-name">${p.label}</span><span class="play-btn-meta">${p.desc}</span></button>`).join("");
+        grid.innerHTML = OFFENSE_PLAYS.map(p => {
+          const [bMin, bMax] = GAME_CONFIG.baseYards[p.id];
+          return `<button class="play-btn" data-play="${p.id}" type="button"><span class="play-btn-tag ${p.type === "run" ? "tag-run" : "tag-pass"}">${p.tag} ${bMin}〜${bMax}yd</span><span class="play-btn-name">${p.label}</span><span class="play-btn-meta">${p.desc}</span></button>`;
+        }).join("");
+        grid.querySelectorAll(".play-btn").forEach(btn => {
+          btn.addEventListener("pointerdown", () => btn.classList.add("pressing"), { passive: true });
+          btn.addEventListener("pointerup", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("pointercancel", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("pointerleave", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("click", () => executePlay(btn.dataset.play, randomPick(DEFENSE_PLAYS).id));
+        });
       } else {
         $("playcall-title").textContent = "ディフェンスプレーを選択";
         grid.classList.add("def-grid");
         grid.innerHTML = DEFENSE_PLAYS.map(p => `<button class="play-btn" data-play="${p.id}" type="button"><span class="play-btn-tag ${p.blitz ? "tag-blitz" : "tag-def"}">${p.tag}</span><span class="play-btn-name">${p.label}</span><span class="play-btn-meta">${p.desc}</span></button>`).join("");
-      }
-      grid.querySelectorAll(".play-btn").forEach(btn => btn.addEventListener("click", () => {
-        if (state.mode === "online") {
-          window.__rtdbSubmitCall?.(btn.dataset.play);
-          return;
-        }
-        const oppPlay = isOff ? DEFENSE_PLAYS[randInt(0, 3)].id : OFFENSE_PLAYS[randInt(0, 5)].id;
-        executePlay(isOff ? btn.dataset.play : oppPlay, isOff ? oppPlay : btn.dataset.play, true);
-        if (state.driveEnded) showDriveEnd();
-      }));
-    }
+        const chooseCpuOffensePlay = () => {
+          const toGo = Math.max(1, state.firstDownYard - state.ballYard);
+          const distToGoal = Math.max(1, 100 - state.ballYard);
+          const hasRB = state.oppPicks.includes("RB");
+          const hasQB = state.oppPicks.includes("QB");
+          const hasWR = state.oppPicks.includes("WR");
+          const hasTE = state.oppPicks.includes("TE");
 
-    function showDriveEnd() {
-      $("play-grid").style.display = "none";
-      $("drive-end-box").classList.add("active");
-      $("drive-end-desc").textContent = state.currentDrive === "user" ? "次はディフェンスドライブです。" : "結果比較画面へ進みます。";
-      $("btn-next-drive").textContent = state.currentDrive === "user" ? "守備へ進む" : "結果を見る";
-      $("btn-next-drive").onclick = () => {
-        if (state.mode === "online") { window.__rtdbNextDrive?.(); return; }
-        if (state.currentDrive === "user") startDrive("cpu");
-        else renderPhase3();
-      };
+          const weights = {
+            inside_run: 1.0,
+            outside_run: 1.0,
+            draw: 0.9,
+            short_pass: 1.0,
+            long_pass: 0.8,
+            screen: 0.9
+          };
+
+          // ゲーム最適化判断: RBをピックしている場合、1stダウン更新を諦めてでもラン/スクリーン寄りに振る
+          if (hasRB) {
+            weights.inside_run *= 1.85;
+            weights.outside_run *= 1.75;
+            weights.draw *= 1.55;
+            weights.screen *= 1.5;
+          }
+          if (hasQB) {
+            weights.short_pass *= 1.3;
+            weights.long_pass *= 1.35;
+          }
+          if (hasWR) {
+            weights.long_pass *= 1.35;
+            weights.short_pass *= 1.15;
+          }
+          if (hasTE) {
+            weights.short_pass *= 1.3;
+          }
+
+          // シチュエーション補正
+          if (state.down === 4) {
+            if (toGo <= 2 || hasRB) {
+              weights.inside_run *= 1.7;
+              weights.draw *= 1.4;
+            } else {
+              weights.long_pass *= 1.8;
+              weights.short_pass *= 1.35;
+            }
+          } else if (toGo >= 12) {
+            weights.long_pass *= hasRB ? 1.05 : 1.55;
+            weights.screen *= hasRB ? 1.45 : 1.1;
+          } else if (toGo <= 3) {
+            weights.inside_run *= 1.55;
+            weights.outside_run *= 1.35;
+          }
+
+          if (distToGoal <= 12) {
+            weights.inside_run *= hasRB ? 1.8 : 1.3;
+            weights.short_pass *= 1.25;
+            weights.long_pass *= 0.45;
+          } else if (state.ballYard <= 15) {
+            weights.inside_run *= 1.4;
+            weights.long_pass *= 0.55;
+          }
+
+          const entries = OFFENSE_PLAYS.map(p => ({ id: p.id, w: Math.max(0.05, weights[p.id] || 0.5) }));
+          const total = entries.reduce((sum, e) => sum + e.w, 0);
+          let r = Math.random() * total;
+          for (const e of entries) {
+            r -= e.w;
+            if (r <= 0) return e.id;
+          }
+          return entries[entries.length - 1].id;
+        };
+        grid.querySelectorAll(".play-btn").forEach(btn => {
+          btn.addEventListener("pointerdown", () => btn.classList.add("pressing"), { passive: true });
+          btn.addEventListener("pointerup", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("pointercancel", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("pointerleave", () => btn.classList.remove("pressing"), { passive: true });
+          btn.addEventListener("click", () => executePlay(chooseCpuOffensePlay(), btn.dataset.play));
+        });
+      }
     }
 
     function startDrive(who) {
-      state.currentDrive = who;
-      state.ballYard = GAME_CONFIG.drive.startYardLine;
-      state.firstDownYard = state.ballYard + GAME_CONFIG.drive.yardsToFirstDown;
-      state.down = 1;
-      state.driveEnded = false;
-      $("drive-end-box").classList.remove("active");
-      $("play-grid").style.display = "grid";
-      renderPhase2Controls();
-      updateHUD(null);
-      switchPhase(2);
+      state.currentDrive = who; state.ballYard = GAME_CONFIG.drive.startYardLine;
+      state.firstDownYard = Math.min(100, state.ballYard + GAME_CONFIG.drive.yardsToFirstDown);
+      state.down = 1; state.driveEnded = false; state.playLock = false;
+      renderPhase2Controls(); updateScoreboardAndField(); renderPlayLog(); switchPhase(2);
     }
 
     function renderPhase3() {
-      $("p3-user-fp").textContent = `${state.userTotalFP.toFixed(2)} FP`;
-      $("p3-cpu-fp").textContent = `${state.cpuTotalFP.toFixed(2)} FP`;
-      $("p3-user-picks").textContent = state.userPicks.join(" / ");
-      $("p3-cpu-picks").textContent = state.cpuPicks.join(" / ");
-      const diff = state.userTotalFP - state.cpuTotalFP;
-      const lbl = $("p3-result-label");
-      lbl.textContent = diff > 0 ? "WIN!" : diff < 0 ? "LOSE" : "DRAW";
-      lbl.className = `p3-result-label ${diff > 0 ? "win" : diff < 0 ? "lose" : "draw"}`;
+      $("p3-user-fp").textContent = `${state.userTotalFP.toFixed(2)} FP`; $("p3-user-picks").textContent = state.userPicks.join(" / ");
+      $("p3-opp-fp").textContent = `${state.oppTotalFP.toFixed(2)} FP`; $("p3-opp-picks").textContent = state.oppPicks.join(" / ");
+      const diff = state.userTotalFP - state.oppTotalFP, lbl = $("p3-result-label");
+      lbl.textContent = diff > 0.001 ? "WIN!" : diff < -0.001 ? "LOSE" : "DRAW";
+      lbl.className = `p3-result-label ${diff > 0.001 ? "win" : diff < -0.001 ? "lose" : "draw"}`;
       $("p3-result-diff").textContent = `差: ${diff >= 0 ? "+" : ""}${diff.toFixed(2)} FP`;
-      $("p3-allpos-grid").innerHTML = POSITIONS.map(p => `<div class="allpos-tile ${state.userPicks.includes(p.id) ? "is-picked" : ""}"><strong>${p.id}</strong> ${state.userPicks.includes(p.id) ? "(選択)" : ""}</div>`).join("");
-      const paint = (id, logs) => { $(id).innerHTML = logs.map(r => `<div class="pbp-item"><div class="pbp-top"><span>#${r.num} ${getOff(r.offId).label} VS ${getDef(r.defId).label}</span><strong>${yardsText(r.yards)}</strong></div><div style="font-size:10px;color:var(--accent-yellow);">FP: ${r.fpTotal.toFixed(2)}</div></div>`).join(""); };
-      paint("pbp-user-scroll", state.userDriveLogs);
-      paint("pbp-cpu-scroll", state.cpuDriveLogs);
-      $("pbp-user-count").textContent = `${state.userDriveLogs.length}`;
-      $("pbp-cpu-count").textContent = `${state.cpuDriveLogs.length}`;
+
+      const sumPos = (logs) => logs.reduce((a, r) => { ["QB","RB","TE","WR"].forEach(p => a[p] = round2(a[p] + (r.allPosFP?.[p] || 0))); return a; }, { QB: 0, RB: 0, TE: 0, WR: 0 });
+      const uPos = sumPos(state.userDriveLogs), oPos = sumPos(state.oppDriveLogs);
+      $("p3-allpos-grid").innerHTML = ["QB","RB","TE","WR"].map(p => {
+        const picked = state.userPicks.includes(p);
+        return `<div class="allpos-tile ${picked ? "is-picked" : ""}"><div class="allpos-tile-head"><span>${p}</span>${picked ? `<span class="allpos-picked-tag">選択中</span>` : ""}</div><div class="allpos-fp-line"><span>あなた</span><strong>${uPos[p].toFixed(2)} FP</strong></div><div class="allpos-fp-line"><span>相手</span><strong>${oPos[p].toFixed(2)} FP</strong></div></div>`;
+      }).join("");
+
+      const fillPbp = (elId, cntId, logs) => {
+        $(cntId).textContent = `${logs.length} プレー`;
+        const el = $(elId);
+        el.innerHTML = logs.map(rec => {
+          const ydLabel = rec.isINT ? "INT" : rec.isThrowAway ? "0yd (AWAY)" : `${rec.yards > 0 ? "+" : ""}${rec.yards} yd`;
+          return `<div class="pbp-item" data-id="${rec.num}"><div class="log-item-top"><span>#${rec.num} [${rec.downText}]</span><span class="log-yards ${rec.isINT ? "int" : rec.isThrowAway ? "zero" : rec.yards > 0 ? "pos" : rec.yards < 0 ? "neg" : "zero"}">${ydLabel}</span></div><div style="color:#e2e8f0;font-size:11px;"><strong>${rec.statusLabel}</strong> — ${rec.narrative.summary}（担当: ${rec.tacklerUnit}）</div></div>`;
+        }).join("") || `<div class="result-empty">記録なし</div>`;
+        el.querySelectorAll(".pbp-item").forEach(item => item.addEventListener("click", () => { const rec = logs.find(r => r.num === Number(item.dataset.id)); if (rec) openDiagramFromLog(rec); }));
+      };
+      fillPbp("pbp-user-scroll", "pbp-user-count", state.userDriveLogs);
+      fillPbp("pbp-opp-scroll", "pbp-opp-count", state.oppDriveLogs);
       switchPhase(3);
     }
 
-    $("btn-start-drive").addEventListener("click", () => {
-      if (state.mode === "online") { window.__rtdbLockDraft?.(); return; }
-      state.cpuPicks = ["QB", "WR"];
-      state.userTotalFP = 0; state.cpuTotalFP = 0; state.userDriveLogs = []; state.cpuDriveLogs = [];
-      startDrive("user");
-    });
-    $("btn-reset-game").addEventListener("click", () => { state.userPicks = []; state.myDraftLocked = false; switchPhase(1); renderPhase1(); });
-    $("btn-rematch-back").addEventListener("click", () => { state.userPicks = []; state.myDraftLocked = false; switchPhase(1); renderPhase1(); });
-    $("btn-popup-next").addEventListener("click", () => $("modal-play-result").classList.remove("open"));
-    $("btn-open-chart").addEventListener("click", () => {
-      $("chart-table").innerHTML = `<tr><th>OFF\\DEF</th>${DEFENSE_PLAYS.map(d => `<th>${d.label}</th>`).join("")}</tr>` + OFFENSE_PLAYS.map(o => `<tr><td>${o.label}</td>${DEFENSE_PLAYS.map(d => { const m = GAME_CONFIG.matchups[o.id][d.id]; return `<td><span class="badge ${m.cls}">${m.grade}</span></td>`; }).join("")}</tr>`).join("");
-      $("modal-chart").classList.add("open");
-    });
-    $("tab-p2-play").addEventListener("click", () => { $("phase-2").classList.remove("mobile-log-active"); });
-    $("tab-p2-log").addEventListener("click", () => { $("phase-2").classList.add("mobile-log-active"); });
-    $("tab-p3-user").addEventListener("click", () => { $("phase-3").classList.remove("mobile-cpu-active"); });
-    $("tab-p3-cpu").addEventListener("click", () => { $("phase-3").classList.add("mobile-cpu-active"); });
-    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
-
-    window.__GAME_STATE__ = state;
-    renderPhase1();
-  </script>
-
-  <!-- Firebase Realtime Database Online Multiplayer -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
-
-    // ★ ここに Firebase Console で控えた値を貼り付ける（特に databaseURL 必須）
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyB4MbeXQaQi4Sh_aA1Aozr2pX98RM0c7GE",
-      authDomain: "fourth-and-mind.firebaseapp.com",
-      databaseURL: "https://fourth-and-mind-default-rtdb.firebaseio.com",
-      projectId: "fourth-and-mind",
-      storageBucket: "fourth-and-mind.firebasestorage.app",
-      messagingSenderId: "744117678665",
-      appId: "1:744117678665:web:58b9f416efe992f329c598"
-    };
-
-    const app = initializeApp(FIREBASE_CONFIG);
-    const db = getDatabase(app);
-    const state = window.__GAME_STATE__;
-    let unsub = null;
-
-    const setStatus = (t, c = "") => {
-      const el = document.getElementById("online-conn-status");
-      el.textContent = t;
-      el.className = `online-status-pill ${c}`.trim();
-    };
-
-    const syncUI = () => {
-      const online = state.mode === "online";
-      document.getElementById("mode-cpu-btn").classList.toggle("active", !online);
-      document.getElementById("mode-online-btn").classList.toggle("active", online);
-      document.getElementById("online-lobby-card").classList.toggle("active", online);
-      document.getElementById("btn-start-drive").textContent = online ? (state.myDraftLocked ? "相手待ち…" : "確定") : "開始！";
-      document.getElementById("btn-start-drive").disabled = state.userPicks.length !== 2 || (online && (state.myDraftLocked || !state.roomCode));
-    };
-    window.__rtdbSyncDraftBtn = syncUI;
-
-    document.getElementById("mode-cpu-btn").addEventListener("click", () => {
-      state.mode = "cpu";
-      if (unsub) { unsub(); unsub = null; }
-      syncUI();
-    });
-    document.getElementById("mode-online-btn").addEventListener("click", () => {
-      state.mode = "online";
-      setStatus(FIREBASE_CONFIG.apiKey === "YOUR_API_KEY" ? "Config未設定" : "準備OK", FIREBASE_CONFIG.apiKey === "YOUR_API_KEY" ? "warn" : "ok");
-      syncUI();
-    });
-
-    const roomRef = (code) => ref(db, `rooms/${code}`);
-    const makeCode = () => {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-    };
-
-    function watchRoom(code) {
-      if (unsub) unsub();
-      unsub = onValue(roomRef(code), (snap) => {
-        const d = snap.val();
-        if (!d) return;
-        const role = state.onlineRole;
-        const opp = role === "host" ? "guest" : "host";
-        document.getElementById("display-room-players").textContent = d.guestJoined ? "2/2 揃いました" : "相手待ち…";
-        document.getElementById("display-room-players").className = `online-status-pill ${d.guestJoined ? "ok" : "warn"}`;
-
-        if (d.phase === 1 && role === "host" && d.draft?.host?.locked && d.draft?.guest?.locked) {
-          update(roomRef(code), { phase: 2, driveOwner: "host", ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false, calls: { host: null, guest: null } });
-          return;
-        }
-        if (d.phase === 2) {
-          state.currentDrive = d.driveOwner === role ? "user" : "cpu";
-          state.ballYard = d.ballYard ?? 25;
-          state.firstDownYard = d.firstDownYard ?? 35;
-          state.down = d.down ?? 1;
-          state.driveEnded = Boolean(d.driveEnded);
-          state.userTotalFP = role === "host" ? (d.hostFP || 0) : (d.guestFP || 0);
-          state.cpuTotalFP = role === "host" ? (d.guestFP || 0) : (d.hostFP || 0);
-          state.userDriveLogs = role === "host" ? (d.hostLogs || []) : (d.guestLogs || []);
-          state.cpuDriveLogs = role === "host" ? (d.guestLogs || []) : (d.hostLogs || []);
-          state.myPendingCall = d.calls?.[role] || null;
-          document.getElementById("wait-call-banner").classList.toggle("active", Boolean(state.myPendingCall) && !state.driveEnded);
-
-          if (state.phase !== 2) {
-            document.getElementById("phase-pill").textContent = state.currentDrive === "user" ? "PHASE 2 / あなたの攻撃" : "PHASE 2 / あなたの守備";
-            [1, 2, 3].forEach(i => document.getElementById(`phase-${i}`).classList.toggle("active", i === 2));
-            state.phase = 2;
-          }
-          renderPhase2Controls();
-          updateHUD(d.lastPlay ? { ...d.lastPlay, isUserOff: d.driveOwner === role } : null);
-
-          if (d.lastPlayKey && d.lastPlayKey !== state.lastShownPlayKey && d.lastPlay) {
-            state.lastShownPlayKey = d.lastPlayKey;
-            openResultPopup({ ...d.lastPlay, isUserOff: d.driveOwner === role });
-          }
-
-          if (role === "host" && d.calls?.host && d.calls?.guest && !d.driveEnded) {
-            const offId = d.driveOwner === "host" ? d.calls.host : d.calls.guest;
-            const defId = d.driveOwner === "host" ? d.calls.guest : d.calls.host;
-            state.cpuPicks = d.draft?.guest?.picks || ["QB", "WR"];
-            state.userPicks = d.draft?.host?.picks || ["QB", "WR"];
-            const hostOff = d.driveOwner === "host";
-            state.currentDrive = hostOff ? "user" : "cpu";
-            state.userTotalFP = d.hostFP || 0;
-            state.cpuTotalFP = d.guestFP || 0;
-            state.userDriveLogs = [...(d.hostLogs || [])];
-            state.cpuDriveLogs = [...(d.guestLogs || [])];
-            const rec = executePlay(offId, defId, false);
-            update(roomRef(code), {
-              ballYard: state.ballYard, firstDownYard: state.firstDownYard, down: state.down, driveEnded: state.driveEnded,
-              hostFP: state.userTotalFP, guestFP: state.cpuTotalFP,
-              hostLogs: state.userDriveLogs, guestLogs: state.cpuDriveLogs,
-              lastPlay: rec, lastPlayKey: `${Date.now()}_${Math.random()}`, calls: { host: null, guest: null }
-            });
-          }
-
-          if (state.driveEnded) {
-            document.getElementById("play-grid").style.display = "none";
-            document.getElementById("drive-end-box").classList.add("active");
-            document.getElementById("drive-end-desc").textContent = d.driveOwner === "host" ? "Host攻撃終了！次はGuest攻撃です。" : "全ドライブ終了！";
-            document.getElementById("btn-next-drive").textContent = d.driveOwner === "host" ? "次へ" : "結果を見る";
-            document.getElementById("btn-next-drive").onclick = () => {
-              if (role !== "host") return;
-              if (d.driveOwner === "host") update(roomRef(code), { driveOwner: "guest", ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false, calls: { host: null, guest: null } });
-              else update(roomRef(code), { phase: 3 });
-            };
-          } else {
-            document.getElementById("play-grid").style.display = "grid";
-            document.getElementById("drive-end-box").classList.remove("active");
-          }
-        }
-        if (d.phase === 3) {
-          state.userPicks = d.draft?.[role]?.picks || [];
-          state.cpuPicks = d.draft?.[opp]?.picks || [];
-          state.userTotalFP = role === "host" ? (d.hostFP || 0) : (d.guestFP || 0);
-          state.cpuTotalFP = role === "host" ? (d.guestFP || 0) : (d.hostFP || 0);
-          state.userDriveLogs = role === "host" ? (d.hostLogs || []) : (d.guestLogs || []);
-          state.cpuDriveLogs = role === "host" ? (d.guestLogs || []) : (d.hostLogs || []);
-          renderPhase3();
-        }
-      });
+    function switchPhase(num) {
+      state.phase = num;
+      [1, 2, 3].forEach(n => $(`phase-${n}`).classList.toggle("active", n === num));
+      $("phase-pill").textContent = num === 1 ? "PHASE 1 / 選手選択" : num === 2 ? "PHASE 2 / 読み合い" : "PHASE 3 / 結果比較";
     }
 
-    document.getElementById("btn-create-room").addEventListener("click", async () => {
-      const code = makeCode();
-      state.roomCode = code; state.onlineRole = "host";
-      await set(roomRef(code), { guestJoined: false, phase: 1, driveOwner: "host", ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false, hostFP: 0, guestFP: 0, hostLogs: [], guestLogs: [], draft: { host: { picks: [], locked: false }, guest: { picks: [], locked: false } }, calls: { host: null, guest: null } });
-      document.getElementById("display-room-code").textContent = code;
-      document.getElementById("lobby-actions-row").style.display = "none";
-      document.getElementById("lobby-room-info").style.display = "flex";
-      setStatus("ルーム作成済", "ok");
-      watchRoom(code); syncUI();
+    function renderPhase1() {
+      $("p1-grid").innerHTML = POSITIONS.map(pos => {
+        const sel = state.userPicks.includes(pos.id);
+        return `<div class="pos-card ${sel ? "selected" : ""}" data-pos="${pos.id}"><div class="pos-card-top"><div class="pos-badge"><span>${pos.icon}</span><span>${pos.id}</span></div><div class="pos-check">✓</div></div><div class="pos-name">${pos.name}</div><div class="pos-rules">${pos.rules}</div></div>`;
+      }).join("");
+      $("p1-grid").querySelectorAll(".pos-card").forEach(card => card.addEventListener("click", () => {
+        const id = card.dataset.pos;
+        if (state.userPicks.includes(id)) state.userPicks = state.userPicks.filter(x => x !== id);
+        else if (state.userPicks.length < 2) state.userPicks.push(id);
+        renderPhase1();
+      }));
+      $("p1-status").innerHTML = `選択中: <strong>${state.userPicks.length} / 2</strong>`;
+      $("btn-start-drive").disabled = state.userPicks.length !== 2;
+    }
+
+    async function initRtdbIfNeeded() {
+      if (!FIREBASE_CONFIG || rtdbDb) return Boolean(rtdbDb);
+      try {
+        const [{ initializeApp }, { getDatabase, ref, set, get }] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
+        ]);
+        rtdbDb = { db: getDatabase(initializeApp(FIREBASE_CONFIG)), ref, set, get };
+        return true;
+      } catch { $("rtdb-status").textContent = "Firebase初期化エラー"; return false; }
+    }
+
+    $("mode-cpu").addEventListener("click", () => { state.mode = "cpu"; $("mode-cpu").classList.add("active"); $("mode-rtdb").classList.remove("active"); $("rtdb-box").classList.remove("open"); });
+    $("mode-rtdb").addEventListener("click", () => { state.mode = "rtdb"; $("mode-rtdb").classList.add("active"); $("mode-cpu").classList.remove("active"); $("rtdb-box").classList.add("open"); });
+
+    $("btn-rtdb-host").addEventListener("click", async () => {
+      const code = String(randInt(100000, 999999)), starter = Math.random() < 0.5 ? "host" : "guest";
+      state.rtdbRole = "host"; state.rtdbRoom = code; state.starterSide = starter === "host" ? "user" : "opp";
+      $("rtdb-code-input").value = code; $("rtdb-status").textContent = `Room ${code} 作成（初回攻撃: ${starter}）`;
+      if (await initRtdbIfNeeded()) await rtdbDb.set(rtdbDb.ref(rtdbDb.db, `rooms/${code}`), { starter, createdAt: Date.now() });
     });
 
-    document.getElementById("btn-join-room").addEventListener("click", async () => {
-      const code = (document.getElementById("input-room-code").value || "").trim().toUpperCase();
-      const snap = await get(roomRef(code));
-      if (!snap.exists()) { setStatus("部屋なし", "err"); return; }
-      state.roomCode = code; state.onlineRole = "guest";
-      await update(roomRef(code), { guestJoined: true });
-      document.getElementById("display-room-code").textContent = code;
-      document.getElementById("lobby-actions-row").style.display = "none";
-      document.getElementById("lobby-room-info").style.display = "flex";
-      setStatus("参加済", "ok");
-      watchRoom(code); syncUI();
+    $("btn-rtdb-join").addEventListener("click", async () => {
+      const code = $("rtdb-code-input").value.trim(); if (!code) return;
+      state.rtdbRole = "guest"; state.rtdbRoom = code;
+      if (await initRtdbIfNeeded()) {
+        const snap = await rtdbDb.get(rtdbDb.ref(rtdbDb.db, `rooms/${code}`));
+        const starter = snap.exists() ? snap.val().starter : (Math.random() < 0.5 ? "host" : "guest");
+        state.starterSide = starter === "guest" ? "user" : "opp";
+        $("rtdb-status").textContent = `Room ${code} 参加（初回攻撃: ${starter}）`;
+      } else {
+        state.starterSide = Math.random() < 0.5 ? "user" : "opp";
+        $("rtdb-status").textContent = `擬似参加（初回攻撃: ${state.starterSide === "user" ? "あなた" : "相手"}）`;
+      }
     });
 
-    document.getElementById("btn-copy-room-code").addEventListener("click", () => {
-      navigator.clipboard?.writeText(state.roomCode || "");
-      setStatus("コピー済", "ok");
+    function startMatch(keepPicks) {
+      if (!keepPicks) { state.userPicks = []; switchPhase(1); renderPhase1(); return; }
+      state.userTotalFP = 0; state.oppTotalFP = 0; state.userDriveLogs = []; state.oppDriveLogs = [];
+      const pool = POSITIONS.map(p => p.id); state.oppPicks = [];
+      while (state.oppPicks.length < 2) { const p = randomPick(pool); if (!state.oppPicks.includes(p)) state.oppPicks.push(p); }
+      if (state.mode === "cpu") state.starterSide = Math.random() < 0.5 ? "user" : "opp";
+      startDrive(state.starterSide);
+    }
+
+    $("btn-start-drive").addEventListener("click", () => startMatch(true));
+    $("btn-rematch-same").addEventListener("click", () => startMatch(true));
+    $("btn-reset-game").addEventListener("click", () => startMatch(false));
+    $("btn-popup-next").addEventListener("click", () => $("modal-play-result").classList.remove("open"));
+    $("btn-next-drive").addEventListener("click", () => {
+      const needSecond = (state.starterSide === "user" && state.currentDrive === "user") || (state.starterSide === "opp" && state.currentDrive === "opp");
+      if (needSecond) startDrive(state.currentDrive === "user" ? "opp" : "user"); else renderPhase3();
     });
 
-    window.__rtdbLockDraft = () => {
-      state.myDraftLocked = true;
-      update(roomRef(state.roomCode), { [`draft/${state.onlineRole}`]: { picks: [...state.userPicks], locked: true } });
-      syncUI();
-    };
-    window.__rtdbSubmitCall = (playId) => {
-      if (state.myPendingCall) return;
-      state.myPendingCall = playId;
-      document.getElementById("wait-call-banner").classList.add("active");
-      update(roomRef(state.roomCode), { [`calls/${state.onlineRole}`]: playId });
-    };
+    $("btn-open-chart").addEventListener("click", () => {
+      $("chart-table").innerHTML = `<thead><tr><th>OFF \ DEF</th>${DEFENSE_PLAYS.map(d => `<th>${d.label}</th>`).join("")}</tr></thead><tbody>${OFFENSE_PLAYS.map(o => {
+        const [bMin, bMax] = GAME_CONFIG.baseYards[o.id];
+        return `<tr><td class="row-head">${o.label}<div class="cell-mod">${bMin}〜${bMax}yd</div></td>${DEFENSE_PLAYS.map(d => {
+          const m = getPerspectiveMatchup(o.id, d.id, true);
+          return `<td><span class="badge ${m.cls}">${m.label}</span><div class="cell-mod">${bMin + m.min}〜${bMax + m.max}yd</div></td>`;
+        }).join("")}</tr>`;
+      }).join("")}</tbody>`;
+      $("modal-chart").classList.add("open");
+    });
+
+    $("btn-open-config").addEventListener("click", () => {
+      const c = GAME_CONFIG;
+      $("config-form").innerHTML = `<div class="config-section"><h4>FP係数</h4><div class="config-row"><label>パス1yd</label><input type="number" step="0.01" id="cfg-fpPass" value="${c.fantasyPoints.passYard}"></div><div class="config-row"><label>ラン1yd</label><input type="number" step="0.01" id="cfg-fpRush" value="${c.fantasyPoints.rushYard}"></div><div class="config-row"><label>REC 1yd</label><input type="number" step="0.01" id="cfg-fpRec" value="${c.fantasyPoints.recYard}"></div><div class="config-row"><label>パスTD</label><input type="number" step="0.5" id="cfg-fpPassTD" value="${c.fantasyPoints.passTD}"></div><div class="config-row"><label>INTペナルティ</label><input type="number" step="0.5" id="cfg-fpInt" value="${c.fantasyPoints.intPenalty}"></div></div><div class="config-section"><h4>ドライブ設定</h4><div class="config-row"><label>開始ヤード</label><input type="number" id="cfg-startYd" value="${c.drive.startYardLine}"></div><div class="config-row"><label>1st更新ヤード</label><input type="number" id="cfg-fdYd" value="${c.drive.yardsToFirstDown}"></div></div>`;
+      $("modal-config").classList.add("open");
+    });
+    $("btn-config-reset").addEventListener("click", () => { GAME_CONFIG = cloneConfig(DEFAULT_CONFIG); $("modal-config").classList.remove("open"); });
+    $("btn-config-apply").addEventListener("click", () => {
+      GAME_CONFIG.fantasyPoints.passYard = parseFloat($("cfg-fpPass").value) || 0.04;
+      GAME_CONFIG.fantasyPoints.rushYard = parseFloat($("cfg-fpRush").value) || 0.1;
+      GAME_CONFIG.fantasyPoints.recYard = parseFloat($("cfg-fpRec").value) || 0.1;
+      GAME_CONFIG.fantasyPoints.passTD = parseFloat($("cfg-fpPassTD").value) || 4.0;
+      GAME_CONFIG.fantasyPoints.intPenalty = parseFloat($("cfg-fpInt").value) || -2.0;
+      GAME_CONFIG.drive.startYardLine = parseInt($("cfg-startYd").value, 10) || 25;
+      GAME_CONFIG.drive.yardsToFirstDown = parseInt($("cfg-fdYd").value, 10) || 10;
+      $("modal-config").classList.remove("open");
+    });
+
+    $("tab-p2-play").addEventListener("click", () => { $("phase-2").classList.remove("mobile-log-active"); $("tab-p2-play").classList.add("active"); $("tab-p2-log").classList.remove("active"); });
+    $("tab-p2-log").addEventListener("click", () => { $("phase-2").classList.add("mobile-log-active"); $("tab-p2-log").classList.add("active"); $("tab-p2-play").classList.remove("active"); });
+    $("tab-p3-user").addEventListener("click", () => { $("phase-3").classList.remove("mobile-opp-active"); $("tab-p3-user").classList.add("active"); $("tab-p3-opp").classList.remove("active"); });
+    $("tab-p3-opp").addEventListener("click", () => { $("phase-3").classList.add("mobile-opp-active"); $("tab-p3-opp").classList.add("active"); $("tab-p3-user").classList.remove("active"); });
+
+    document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open")));
+    document.querySelectorAll(".modal-backdrop").forEach(bd => bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); }));
+
+    renderPhase1();
   </script>
 </body>
 </html>
