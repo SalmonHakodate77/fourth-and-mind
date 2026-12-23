@@ -652,6 +652,12 @@
     };
 
     let rtdbDb = null;
+    let rtdbUnsub = null;
+    let rtdbRoomData = null;
+    let rtdbAppliedPlayCount = 0;
+    let rtdbLastDriveIndex = 0;
+    let rtdbResolving = false;
+
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const randomPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -949,25 +955,52 @@
         }
       }
 
-      const ballCarrierPath = isThrowAway
-        ? [{ x: CENTER_X, y: prevYard - 1.4 }, { x: clamp(CENTER_X + (spotX < CENTER_X ? -8 : 8), 2, 51), y: prevYard + 1.5 }, { x: spotX, y: spotY }]
-        : isINT
-          ? [{ x: defBaseCoords[tacklerUnit].x, y: defBaseCoords[tacklerUnit].y }, { x: spotX, y: spotY }, { x: clamp(spotX - sign * 3.5, 4, 49.3), y: newYard }]
-          : isPass && !isSack
-            ? (offId === "short_pass"
-                ? [{ x: CENTER_X, y: prevYard - 1.4 }, { x: spotX, y: catchYard ?? spotY }, ...(isIncomplete || (catchYard ?? spotY) === newYard ? [] : [{ x: spotX, y: newYard }])]
-                : [{ x: CENTER_X, y: prevYard - 1.4 }, { x: spotX, y: catchYard ?? spotY }, ...(isIncomplete ? [] : [{ x: spotX, y: newYard }])])
-            : gainedYards < 0
-              ? (offId === "outside_run"
-                  ? [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 8.5, 4.0, 49.3), y: clamp(prevYard - 2.6, 0, 100) }, { x: spotX, y: Math.min(prevYard - 0.5, newYard) }]
-                  : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.0, 8, 45.3), y: clamp(prevYard - 2.2, 0, 100) }, { x: spotX, y: Math.min(prevYard - 0.5, newYard) }])
-            : gainedYards === 0
-              ? (offId === "outside_run"
-                  ? [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 10.5, 3.5, 49.8), y: clamp(prevYard - 0.6, 0, 100) }, { x: spotX, y: prevYard }]
-                  : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.2, 8, 45.3), y: clamp(prevYard - 0.4, 0, 100) }, { x: spotX, y: prevYard }]
-            : offId === "outside_run"
-              ? [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 11.5, 3.0, 50.3), y: clamp(Math.min(newYard, prevYard + 1.6), 0, 100) }, { x: clamp(CENTER_X + sign * 18.5, 2.5, 50.8), y: clamp(Math.min(newYard, prevYard + 3.2), 0, 100) }, { x: spotX, y: newYard }]
-              : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.5, 8, 45.3), y: clamp(Math.min(newYard, prevYard + 1.2), 0, 100) }, { x: spotX, y: newYard }];
+      let ballCarrierPath;
+      if (isThrowAway) {
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 1.4 },
+          { x: clamp(CENTER_X + (spotX < CENTER_X ? -8 : 8), 2, 51), y: prevYard + 1.5 },
+          { x: spotX, y: spotY }
+        ];
+      } else if (isINT) {
+        ballCarrierPath = [
+          { x: defBaseCoords[tacklerUnit].x, y: defBaseCoords[tacklerUnit].y },
+          { x: spotX, y: spotY },
+          { x: clamp(spotX - sign * 3.5, 4, 49.3), y: newYard }
+        ];
+      } else if (isPass && !isSack) {
+        const cy = catchYard ?? spotY;
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 1.4 },
+          { x: spotX, y: cy },
+          ...(!isIncomplete && cy !== newYard ? [{ x: spotX, y: newYard }] : [])
+        ];
+      } else if (gainedYards < 0) {
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 5.2 },
+          { x: clamp(CENTER_X + (offId === "outside_run" ? sign * 8.5 : sign * 2.0), 4.0, 49.3), y: clamp(prevYard - 2.4, 0, 100) },
+          { x: spotX, y: Math.min(prevYard - 0.5, newYard) }
+        ];
+      } else if (gainedYards === 0) {
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 5.2 },
+          { x: clamp(CENTER_X + (offId === "outside_run" ? sign * 10.5 : sign * 2.2), 3.5, 49.8), y: clamp(prevYard - 0.5, 0, 100) },
+          { x: spotX, y: prevYard }
+        ];
+      } else if (offId === "outside_run") {
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 5.2 },
+          { x: clamp(CENTER_X + sign * 11.5, 3.0, 50.3), y: clamp(Math.min(newYard, prevYard + 1.6), 0, 100) },
+          { x: clamp(CENTER_X + sign * 18.5, 2.5, 50.8), y: clamp(Math.min(newYard, prevYard + 3.2), 0, 100) },
+          { x: spotX, y: newYard }
+        ];
+      } else {
+        ballCarrierPath = [
+          { x: CENTER_X, y: prevYard - 5.2 },
+          { x: clamp(CENTER_X + sign * 2.5, 8, 45.3), y: clamp(Math.min(newYard, prevYard + 1.2), 0, 100) },
+          { x: spotX, y: newYard }
+        ];
+      }
 
       const buildReceiverPath = (pos, startX, startY, isTarget, endX, endY) => {
         if (!isPass) {
@@ -1665,13 +1698,6 @@
       $("btn-start-drive").disabled = state.userPicks.length !== 2;
     }
 
-    // === RTDB ONLINE MODE (SIMULTANEOUS BLIND CALLS) ===
-    let rtdbUnsub = null;
-    let rtdbRoomData = null;
-    let rtdbAppliedPlayCount = 0;
-    let rtdbLastDriveIndex = 0;
-    let rtdbResolving = false;
-
     function isFirebaseConfigured() {
       return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).startsWith("YOUR_") && FIREBASE_CONFIG.databaseURL && !String(FIREBASE_CONFIG.databaseURL).includes("YOUR_PROJECT"));
     }
@@ -1826,7 +1852,6 @@
           startDrive(data.driveTurn === role ? "user" : "opp", driveIdx);
         }
 
-        // 攻守交代（driveIndex 変化）でローカルの終了フラグと再生カウンタを確実にリセット
         if (state.phase === 2 && driveIdx !== rtdbLastDriveIndex && !data.driveFinished) {
           rtdbLastDriveIndex = driveIdx;
           rtdbAppliedPlayCount = 0;
@@ -2032,8 +2057,14 @@
     document.querySelectorAll(".modal-backdrop").forEach(bd => bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); }));
 
     $("btn-reset-ai").addEventListener("click", () => { localStorage.removeItem(AI_STORAGE_KEY); aiMemory = createDefaultAiMemory(); resetSessionTendency(); updateAiPill(); });
-    updateAiPill();
-    renderPhase1();
+
+    try {
+      updateAiPill();
+      renderPhase1();
+    } catch (err) {
+      console.error("Init failed:", err);
+      $("p1-status").innerHTML = `<span style="color:#fb7185;">初期化エラー: ${err.message}</span>`;
+    }
   </script>
 </body>
 </html>
