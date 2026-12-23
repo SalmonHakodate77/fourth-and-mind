@@ -645,7 +645,7 @@
     const state = {
       mode: "cpu", rtdbRole: null, rtdbRoom: null, starterSide: "user",
       phase: 1, userPicks: [], oppPicks: [],
-      currentDrive: "user", ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false,
+      currentDrive: "user", driveIndex: 0, ballYard: 25, firstDownYard: 35, down: 1, driveEnded: false,
       userTotalFP: 0, oppTotalFP: 0, userDriveLogs: [], oppDriveLogs: [],
       playLock: false,
       diagramLayers: { zones: true, blocks: true, manLines: true }
@@ -964,7 +964,7 @@
             : gainedYards === 0
               ? (offId === "outside_run"
                   ? [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 10.5, 3.5, 49.8), y: clamp(prevYard - 0.6, 0, 100) }, { x: spotX, y: prevYard }]
-                  : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.2, 8, 45.3), y: clamp(prevYard - 0.4, 0, 100) }, { x: spotX, y: prevYard }])
+                  : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.2, 8, 45.3), y: clamp(prevYard - 0.4, 0, 100) }, { x: spotX, y: prevYard }]
             : offId === "outside_run"
               ? [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 11.5, 3.0, 50.3), y: clamp(Math.min(newYard, prevYard + 1.6), 0, 100) }, { x: clamp(CENTER_X + sign * 18.5, 2.5, 50.8), y: clamp(Math.min(newYard, prevYard + 3.2), 0, 100) }, { x: spotX, y: newYard }]
               : [{ x: CENTER_X, y: prevYard - 5.2 }, { x: clamp(CENTER_X + sign * 2.5, 8, 45.3), y: clamp(Math.min(newYard, prevYard + 1.2), 0, 100) }, { x: spotX, y: newYard }];
@@ -1414,7 +1414,7 @@
           $("play-grid").style.display = "none";
           $("drive-end-box").classList.add("active");
           $("drive-end-title").textContent = sim.statusLabel;
-          const needSecond = (state.starterSide === "user" && state.currentDrive === "user") || (state.starterSide === "opp" && state.currentDrive === "opp");
+          const needSecond = state.driveIndex === 0;
           $("drive-end-desc").textContent = needSecond ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
           $("btn-next-drive").textContent = needSecond ? "攻守交代して次へ" : "結果比較を見る";
         }
@@ -1527,7 +1527,8 @@
       const opp = role === "host" ? "guest" : "host";
       const turn = rtdbRoomData?.driveTurn || "--";
       const calls = rtdbRoomData?.blindCalls || {};
-      $("rtdb-live-status").textContent = `RTDB Room ${state.rtdbRoom || "--"}（同時ブラインドコール）`;
+      const dIdx = (rtdbRoomData?.driveIndex ?? state.driveIndex) + 1;
+      $("rtdb-live-status").textContent = `RTDB Room ${state.rtdbRoom || "--"}（第${dIdx}ドライブ・同時ブラインド）`;
       $("rtdb-live-role").textContent = `${role.toUpperCase()} / ${turn === role ? "OFF" : "DEF"} | 自分:${calls[role] ? "送信済" : "未"} 相手:${calls[opp] ? "送信済" : "未"}`;
     }
 
@@ -1552,6 +1553,11 @@
     function renderPhase2Controls() {
       updateRtdbLiveBar();
       const grid = $("play-grid");
+      if (state.driveEnded) {
+        grid.style.display = "none";
+        $("drive-end-box").classList.add("active");
+        return;
+      }
       grid.style.display = "grid";
       $("drive-end-box").classList.remove("active");
       const isRtdb = state.mode === "rtdb";
@@ -1595,11 +1601,18 @@
       }
     }
 
-    function startDrive(who) {
-      state.currentDrive = who; state.ballYard = GAME_CONFIG.drive.startYardLine;
+    function startDrive(who, driveIndex = 0) {
+      state.currentDrive = who;
+      state.driveIndex = driveIndex;
+      state.ballYard = GAME_CONFIG.drive.startYardLine;
       state.firstDownYard = Math.min(100, state.ballYard + GAME_CONFIG.drive.yardsToFirstDown);
-      state.down = 1; state.driveEnded = false; state.playLock = false;
-      renderPhase2Controls(); updateScoreboardAndField(); renderPlayLog(); switchPhase(2);
+      state.down = 1;
+      state.driveEnded = false;
+      state.playLock = false;
+      renderPhase2Controls();
+      updateScoreboardAndField();
+      renderPlayLog();
+      switchPhase(2);
     }
 
     function renderPhase3() {
@@ -1656,6 +1669,7 @@
     let rtdbUnsub = null;
     let rtdbRoomData = null;
     let rtdbAppliedPlayCount = 0;
+    let rtdbLastDriveIndex = 0;
     let rtdbResolving = false;
 
     function isFirebaseConfigured() {
@@ -1745,6 +1759,7 @@
         resultObj.narrative = buildPlayNarrative({ ...resultObj, isUserOff: offRole === "host" });
 
         const nextPlays = [...plays, { result: resultObj, nextDown: sim.nextDown, nextFirstDown: sim.nextFirstDown, appliedByHost: true }];
+        const driveIdx = latest.driveIndex ?? 0;
         const updatePayload = {
           blindCalls: null,
           ballYard: sim.newYard,
@@ -1754,7 +1769,7 @@
         };
         if (sim.driveEnded) {
           updatePayload.driveFinished = true;
-          if ((latest.driveIndex || 0) === 0) {
+          if (driveIdx === 0) {
             updatePayload.nextDriveTurn = oppRole;
           }
         }
@@ -1769,7 +1784,7 @@
           $("play-grid").style.display = "none";
           $("drive-end-box").classList.add("active");
           $("drive-end-title").textContent = sim.statusLabel;
-          const finishedFirst = (latest.driveIndex || 0) === 0;
+          const finishedFirst = driveIdx === 0;
           $("drive-end-desc").textContent = finishedFirst ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
           $("btn-next-drive").textContent = finishedFirst ? "攻守交代して次へ" : "結果比較を見る";
         }
@@ -1782,6 +1797,7 @@
     function bindRtdbRoom(code) {
       detachRtdbListener();
       rtdbAppliedPlayCount = 0;
+      rtdbLastDriveIndex = 0;
       const roomRef = rtdbDb.ref(rtdbDb.db, `rooms/${code}`);
       rtdbUnsub = rtdbDb.onValue(roomRef, (snap) => {
         if (!snap.exists()) return;
@@ -1800,11 +1816,23 @@
           ? `Room ${code}（Guest: ${guestJoined ? "参加済" : "待機中"}）`
           : `Room ${code}（接続済）`;
 
+        const driveIdx = data.driveIndex ?? 0;
+
         if (data.status === "playing" && state.phase === 1 && Array.isArray(myPicks) && myPicks.length === 2 && Array.isArray(oppPicks) && oppPicks.length === 2) {
           state.starterSide = data.starter === role ? "user" : "opp";
           state.userTotalFP = 0; state.oppTotalFP = 0; state.userDriveLogs = []; state.oppDriveLogs = [];
           rtdbAppliedPlayCount = 0;
-          startDrive(data.driveTurn === role ? "user" : "opp");
+          rtdbLastDriveIndex = driveIdx;
+          startDrive(data.driveTurn === role ? "user" : "opp", driveIdx);
+        }
+
+        // 攻守交代（driveIndex 変化）でローカルの終了フラグと再生カウンタを確実にリセット
+        if (state.phase === 2 && driveIdx !== rtdbLastDriveIndex && !data.driveFinished) {
+          rtdbLastDriveIndex = driveIdx;
+          rtdbAppliedPlayCount = 0;
+          state.driveEnded = false;
+          state.playLock = false;
+          startDrive(data.driveTurn === role ? "user" : "opp", driveIdx);
         }
 
         const plays = Array.isArray(data.plays) ? data.plays : (data.plays ? Object.values(data.plays) : []);
@@ -1824,7 +1852,7 @@
               $("play-grid").style.display = "none";
               $("drive-end-box").classList.add("active");
               $("drive-end-title").textContent = p.result.statusLabel;
-              const finishedFirst = data.driveIndex === 0;
+              const finishedFirst = driveIdx === 0;
               $("drive-end-desc").textContent = finishedFirst ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
               $("btn-next-drive").textContent = finishedFirst ? "攻守交代して次へ" : "結果比較を見る";
             }
@@ -1850,7 +1878,7 @@
           updateScoreboardAndField();
         }
 
-        if (data.status === "finished" && state.phase !== 3) {
+        if (data.status === "finished" && driveIdx >= 1 && data.driveFinished && state.phase !== 3) {
           renderPhase3();
         }
       });
@@ -1924,6 +1952,8 @@
       resetSessionTendency(); aiMemory.games = (aiMemory.games || 0) + 1; saveAiMemory(); updateAiPill();
       if (state.mode === "rtdb" && rtdbDb && state.rtdbRoom && state.rtdbRole) {
         const startYd = GAME_CONFIG.drive.startYardLine;
+        rtdbAppliedPlayCount = 0;
+        rtdbLastDriveIndex = 0;
         await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}`), {
           status: "playing", driveIndex: 0, nextDriveTurn: null, driveFinished: false, ballYard: startYd, down: 1,
           firstDownYard: Math.min(100, startYd + GAME_CONFIG.drive.yardsToFirstDown),
@@ -1933,7 +1963,7 @@
         return;
       }
       if (state.mode === "cpu") state.starterSide = Math.random() < 0.5 ? "user" : "opp";
-      startDrive(state.starterSide);
+      startDrive(state.starterSide, 0);
     }
 
     $("btn-start-drive").addEventListener("click", () => startMatch(true));
@@ -1941,26 +1971,28 @@
     $("btn-reset-game").addEventListener("click", () => startMatch(false));
     $("btn-popup-next").addEventListener("click", () => $("modal-play-result").classList.remove("open"));
     $("btn-next-drive").addEventListener("click", async () => {
-      const needSecond = (state.starterSide === "user" && state.currentDrive === "user") || (state.starterSide === "opp" && state.currentDrive === "opp");
+      const needSecond = state.driveIndex === 0;
       if (state.mode === "rtdb" && rtdbDb && state.rtdbRoom && rtdbRoomData) {
         if (needSecond) {
           const nextTurn = rtdbRoomData.nextDriveTurn || (rtdbRoomData.driveTurn === "host" ? "guest" : "host");
           const startYd = GAME_CONFIG.drive.startYardLine;
+          rtdbAppliedPlayCount = 0;
+          rtdbLastDriveIndex = 1;
+          state.driveEnded = false;
           await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}`), {
             driveIndex: 1, driveTurn: nextTurn, nextDriveTurn: null, driveFinished: false,
             ballYard: startYd, down: 1,
             firstDownYard: Math.min(100, startYd + GAME_CONFIG.drive.yardsToFirstDown),
             blindCalls: null, plays: []
           });
-          rtdbAppliedPlayCount = 0;
-          startDrive(nextTurn === state.rtdbRole ? "user" : "opp");
+          startDrive(nextTurn === state.rtdbRole ? "user" : "opp", 1);
         } else {
-          await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}`), { status: "finished" });
+          await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}`), { status: "finished", driveFinished: true });
           renderPhase3();
         }
         return;
       }
-      if (needSecond) startDrive(state.currentDrive === "user" ? "opp" : "user"); else renderPhase3();
+      if (needSecond) startDrive(state.currentDrive === "user" ? "opp" : "user", 1); else renderPhase3();
     });
 
     $("btn-open-chart").addEventListener("click", () => {
