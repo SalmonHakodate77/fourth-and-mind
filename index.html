@@ -281,10 +281,6 @@
     .diagram-field-wrap { width: 100%; border-radius: 10px; overflow: hidden; border: 2px solid var(--border-light); background: #14532d; margin: 6px 0; }
     .diagram-field-img { width: 100%; height: auto; display: block; }
     .diagram-fallback { padding: 18px; text-align: center; color: #fef08a; font-size: 12px; font-weight: 700; background: #14532d; }
-    .diagram-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; color: var(--text-muted); margin-top: 6px; }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; display: inline-block; }
-    .legend-line { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
     .diagram-meta-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 10px; }
     .meta-pill { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; font-weight: 700; color: #e2e8f0; }
     .meta-pill.tackle-pill { background: rgba(250, 204, 21, 0.18); border-color: #facc15; color: #fef08a; font-weight: 900; }
@@ -1660,6 +1656,7 @@
     let rtdbUnsub = null;
     let rtdbRoomData = null;
     let rtdbAppliedPlayCount = 0;
+    let rtdbResolving = false;
 
     function isFirebaseConfigured() {
       return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).startsWith("YOUR_") && FIREBASE_CONFIG.databaseURL && !String(FIREBASE_CONFIG.databaseURL).includes("YOUR_PROJECT"));
@@ -1706,100 +1703,16 @@
       renderLatestResult(rec); renderPlayLog(); updateScoreboardAndField(); openPlayPopupWithDiagram(rec);
     }
 
-    function bindRtdbRoom(code) {
-      detachRtdbListener();
-      rtdbAppliedPlayCount = 0;
-      const roomRef = rtdbDb.ref(rtdbDb.db, `rooms/${code}`);
-      rtdbUnsub = rtdbDb.onValue(roomRef, (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.val();
-        rtdbRoomData = data;
-        const role = state.rtdbRole;
-        const oppRole = role === "host" ? "guest" : "host";
-        const myPicks = data.picks && data.picks[role];
-        const oppPicks = data.picks && data.picks[oppRole];
+    async function resolveRtdbBlindCalls(latest) {
+      if (!rtdbDb || !state.rtdbRoom || state.rtdbRole !== "host") return;
+      if (rtdbResolving || state.driveEnded) return;
+      const calls = latest?.blindCalls || {};
+      if (!calls.host || !calls.guest) return;
 
-        if (Array.isArray(myPicks) && myPicks.length === 2) state.userPicks = myPicks;
-        if (Array.isArray(oppPicks) && oppPicks.length === 2) state.oppPicks = oppPicks;
-
-        const guestJoined = Boolean(data.guestJoined);
-        $("rtdb-status").textContent = role === "host"
-          ? `Room ${code}（Guest: ${guestJoined ? "参加済" : "待機中"}）`
-          : `Room ${code}（接続済）`;
-
-        if (data.status === "playing" && state.phase === 1 && Array.isArray(myPicks) && myPicks.length === 2 && Array.isArray(oppPicks) && oppPicks.length === 2) {
-          state.starterSide = data.starter === role ? "user" : "opp";
-          state.userTotalFP = 0; state.oppTotalFP = 0; state.userDriveLogs = []; state.oppDriveLogs = [];
-          rtdbAppliedPlayCount = 0;
-          startDrive(data.driveTurn === role ? "user" : "opp");
-        }
-
-        const plays = Array.isArray(data.plays) ? data.plays : (data.plays ? Object.values(data.plays) : []);
-        if (state.phase === 2 && plays.length > rtdbAppliedPlayCount) {
-          for (let i = rtdbAppliedPlayCount; i < plays.length; i++) {
-            const p = plays[i];
-            if (!p || !p.result) continue;
-            if (role === "host" && p.appliedByHost) continue;
-            state.down = p.nextDown || state.down;
-            state.firstDownYard = p.nextFirstDown || state.firstDownYard;
-            applyRemotePlayRecord(p.result, role === "host");
-            if (p.result.driveEnded) {
-              $("play-grid").style.display = "none";
-              $("drive-end-box").classList.add("active");
-              $("drive-end-title").textContent = p.result.statusLabel;
-              const finishedFirst = data.driveIndex === 0;
-              $("drive-end-desc").textContent = finishedFirst ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
-              $("btn-next-drive").textContent = finishedFirst ? "攻守交代して次へ" : "結果比較を見る";
-            }
-          }
-          rtdbAppliedPlayCount = plays.length;
-        }
-
-        if (state.phase === 2 && !state.driveEnded) {
-          updateRtdbLiveBar();
-          renderPhase2Controls();
-        }
-
-        if (data.status === "finished" && state.phase !== 3) {
-          renderPhase3();
-        }
-      });
-    }
-
-    async function submitRtdbBlindCall(callType, playId) {
-      if (!rtdbDb || !state.rtdbRoom || !rtdbRoomData) return;
-      if (state.driveEnded || state.playLock) return;
-      const role = state.rtdbRole;
-      const data = rtdbRoomData;
-      const existing = data.blindCalls && data.blindCalls[role];
-      if (existing) {
-        $("rtdb-status").textContent = "すでに送信済みです。相手の選択を待っています...";
-        return;
-      }
-
+      rtdbResolving = true;
       state.playLock = true;
       try {
-        await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}/blindCalls/${role}`), {
-          callType, playId, at: Date.now()
-        });
-
         const roomRef = rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}`);
-        const snap = await rtdbDb.get(roomRef);
-        const latest = snap.val();
-        const calls = latest?.blindCalls || {};
-        if (!calls.host || !calls.guest) {
-          $("rtdb-status").textContent = "コール送信完了 — 相手の選択待ち...";
-          renderPhase2Controls();
-          return;
-        }
-
-        // 両者のブラインドコールが揃ったら Host 側が確定処理を行う
-        if (role !== "host") {
-          $("rtdb-status").textContent = "両者コール完了 — 結果同期中...";
-          renderPhase2Controls();
-          return;
-        }
-
         const offRole = latest.driveTurn || "host";
         const hostCall = calls.host;
         const guestCall = calls.guest;
@@ -1851,6 +1764,92 @@
           $("drive-end-desc").textContent = finishedFirst ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
           $("btn-next-drive").textContent = finishedFirst ? "攻守交代して次へ" : "結果比較を見る";
         }
+      } finally {
+        rtdbResolving = false;
+        state.playLock = false;
+      }
+    }
+
+    function bindRtdbRoom(code) {
+      detachRtdbListener();
+      rtdbAppliedPlayCount = 0;
+      const roomRef = rtdbDb.ref(rtdbDb.db, `rooms/${code}`);
+      rtdbUnsub = rtdbDb.onValue(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.val();
+        rtdbRoomData = data;
+        const role = state.rtdbRole;
+        const oppRole = role === "host" ? "guest" : "host";
+        const myPicks = data.picks && data.picks[role];
+        const oppPicks = data.picks && data.picks[oppRole];
+
+        if (Array.isArray(myPicks) && myPicks.length === 2) state.userPicks = myPicks;
+        if (Array.isArray(oppPicks) && oppPicks.length === 2) state.oppPicks = oppPicks;
+
+        const guestJoined = Boolean(data.guestJoined);
+        $("rtdb-status").textContent = role === "host"
+          ? `Room ${code}（Guest: ${guestJoined ? "参加済" : "待機中"}）`
+          : `Room ${code}（接続済）`;
+
+        if (data.status === "playing" && state.phase === 1 && Array.isArray(myPicks) && myPicks.length === 2 && Array.isArray(oppPicks) && oppPicks.length === 2) {
+          state.starterSide = data.starter === role ? "user" : "opp";
+          state.userTotalFP = 0; state.oppTotalFP = 0; state.userDriveLogs = []; state.oppDriveLogs = [];
+          rtdbAppliedPlayCount = 0;
+          startDrive(data.driveTurn === role ? "user" : "opp");
+        }
+
+        const plays = Array.isArray(data.plays) ? data.plays : (data.plays ? Object.values(data.plays) : []);
+        if (state.phase === 2 && plays.length > rtdbAppliedPlayCount) {
+          for (let i = rtdbAppliedPlayCount; i < plays.length; i++) {
+            const p = plays[i];
+            if (!p || !p.result) continue;
+            if (role === "host" && p.appliedByHost) continue;
+            state.down = p.nextDown || state.down;
+            state.firstDownYard = p.nextFirstDown || state.firstDownYard;
+            applyRemotePlayRecord(p.result, role === "host");
+            if (p.result.driveEnded) {
+              $("play-grid").style.display = "none";
+              $("drive-end-box").classList.add("active");
+              $("drive-end-title").textContent = p.result.statusLabel;
+              const finishedFirst = data.driveIndex === 0;
+              $("drive-end-desc").textContent = finishedFirst ? "前半ドライブ終了。次は攻守交代します。" : "両ドライブ終了！最終結果へ進みます。";
+              $("btn-next-drive").textContent = finishedFirst ? "攻守交代して次へ" : "結果比較を見る";
+            }
+          }
+          rtdbAppliedPlayCount = plays.length;
+        }
+
+        if (state.phase === 2 && role === "host" && data.blindCalls?.host && data.blindCalls?.guest && !state.driveEnded) {
+          resolveRtdbBlindCalls(data);
+        }
+
+        if (state.phase === 2 && !state.driveEnded) {
+          updateRtdbLiveBar();
+          renderPhase2Controls();
+        }
+
+        if (data.status === "finished" && state.phase !== 3) {
+          renderPhase3();
+        }
+      });
+    }
+
+    async function submitRtdbBlindCall(callType, playId) {
+      if (!rtdbDb || !state.rtdbRoom || !rtdbRoomData) return;
+      if (state.driveEnded || state.playLock) return;
+      const role = state.rtdbRole;
+      const existing = rtdbRoomData.blindCalls && rtdbRoomData.blindCalls[role];
+      if (existing) {
+        $("rtdb-status").textContent = "すでに送信済みです。相手の選択を待っています...";
+        return;
+      }
+
+      state.playLock = true;
+      try {
+        await rtdbDb.update(rtdbDb.ref(rtdbDb.db, `rooms/${state.rtdbRoom}/blindCalls/${role}`), {
+          callType, playId, at: Date.now()
+        });
+        $("rtdb-status").textContent = "コール送信完了 — 相手の選択待ち...";
       } finally {
         state.playLock = false;
       }
@@ -1942,7 +1941,7 @@
     });
 
     $("btn-open-chart").addEventListener("click", () => {
-      $("chart-table").innerHTML = `<thead><tr><th>OFF \ DEF</th>${DEFENSE_PLAYS.map(d => `<th>${d.label}</th>`).join("")}</tr></thead><tbody>${OFFENSE_PLAYS.map(o => {
+      $("chart-table").innerHTML = `<thead><tr><th>OFF \\ DEF</th>${DEFENSE_PLAYS.map(d => `<th>${d.label}</th>`).join("")}</tr></thead><tbody>${OFFENSE_PLAYS.map(o => {
         const [bMin, bMax] = GAME_CONFIG.baseYards[o.id];
         return `<tr><td class="row-head">${o.label}<div class="cell-mod">${bMin}〜${bMax}yd</div></td>${DEFENSE_PLAYS.map(d => {
           const m = getPerspectiveMatchup(o.id, d.id, true);
